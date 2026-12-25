@@ -68,3 +68,6 @@ The game credits OpenStreetMap in its own text.
 - `ignition-key-in`: joedeshon, “keys_inserted_into_ignition.wav” — https://freesound.org/people/joedeshon/sounds/117039/ (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
 - `ignition-key-out`: joedeshon, “keys_pulled_from_ignition.wav” — https://freesound.org/people/joedeshon/sounds/117040/ (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
 - The key recordings are shared across vehicles; engine recordings are selected by vehicle set. The MP3 files use the source previews.
+
+## Motorcycle boarding and exit
+- `motorcycle-dismount`: 14FPanskaZabova_Johana, “14_get_off_from_motorcycle.wav” — https://freesound.org/people/14FPanskaZabova_Johana/sounds/422239/ (CC0 1.0). Uses the MP3 preview, played from behind the rider. This is a dismount recording, not a boarding substitute.
