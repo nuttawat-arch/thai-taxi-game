@@ -379,6 +379,17 @@ export function update(now: number): void {
     let nearestDist = 0;
     const bedCut = announcing() ? 0.35 : 1;
     for (const voice of voices) {
+        if (voice.kind === 'traffic') {
+            const buffer = getSample(bedSlot() as any)?.buffer ?? clipBuffers.get('traffic');
+            if (buffer && voice.src?.buffer !== buffer) startClip(voice, buffer);
+            voice.emitter = null;
+            voice.panner.positionX.value = player.x;
+            voice.panner.positionY.value = 0;
+            voice.panner.positionZ.value = player.z;
+            voice.filter.frequency.setTargetAtTime(phase === 'evening' ? 520 : 700, ctx.currentTime, 0.5);
+            voice.gain.gain.setTargetAtTime(buffer ? 0.45 * currentDuck() * dayNightLevel() : 0.0001, ctx.currentTime, 0.35);
+            continue;
+        }
         const wantKind = voice.kind === 'cafeCounter' || voice.kind === 'cafePos' ? 'cafe' : voice.kind;
         const mine = scored.filter((item) => item.emitter.kind === wantKind).sort((a, b) => a.dist - b.dist)[0];
         if (!mine) {
@@ -904,52 +915,15 @@ export function setZoneBed(next: 'beach' | null): void {
         emitters = emitters.filter((item) => item.kind !== 'water');
     }
     if (typeof document !== 'undefined') document.documentElement.dataset.zoneBed = next || 'none';
-    if (!ctx) return;
-    const voice = voices.find((item) => item.kind === 'traffic');
-    if (!voice) return;
-    const custom = getSample(bedSlot() as any);
-    const buffer = custom ? custom.buffer : clipBuffers.get('traffic');
-    if (!buffer) return;
-    const now = ctx.currentTime;
-    voice.gain.gain.setTargetAtTime(0.0001, now, 0.35);
-    window.setTimeout(() => {
-        try {
-            startClip(voice, buffer);
-            voice.filter.frequency.setTargetAtTime(700, now, 0.6);
-        } catch {
-            // เปลี่ยนไม่ได้ก็ใช้เสียงเดิม
-        }
-    }, 620);
 }
 
 /** เสียงถนนตามช่วงเวลา เช้า กลางวัน เย็น กลางคืน สลับกันแบบหรี่ลงแล้วค่อยดังขึ้น ไม่ตัดฉับ */
 export function setTimePhase(next: TimePhase): void {
     phaseLevel = next === 'night' ? 0.6 : next === 'evening' ? 0.85 : next === 'morning' ? 0.95 : 1;
     if (typeof document !== 'undefined') document.documentElement.dataset.phase = next;
-    if (!ctx) {
-        phase = next;
-        return;
-    }
     if (phase === next) return;
     phase = next;
-    const voice = voices.find((item) => item.kind === 'traffic');
-    if (!voice) return;
     if (zoneBed === 'beach') applyWaterClip();
-    const slot = bedSlot();
-    const custom = getSample(slot as any);
-    // ตอนเย็นยังใช้เสียงกลางวัน แต่หรี่ลงและทึบขึ้น ให้ต่างจากกลางวันชัด
-    const buffer = custom ? custom.buffer : clipBuffers.get('traffic');
-    if (!buffer) return;
-    const now = ctx.currentTime;
-    voice.gain.gain.setTargetAtTime(0.0001, now, 0.35);
-    window.setTimeout(() => {
-        try {
-            startClip(voice, buffer);
-            voice.filter.frequency.setTargetAtTime(next === 'evening' ? 520 : 700, now, 0.6);
-        } catch {
-            // เปลี่ยนไม่ได้ก็ใช้เสียงเดิม
-        }
-    }, 620);
 }
 
 /** คงชื่อเดิมไว้ให้ที่เรียกเก่ายังทำงานได้ */
