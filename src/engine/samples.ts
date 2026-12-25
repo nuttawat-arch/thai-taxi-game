@@ -165,7 +165,10 @@ export function playSample(
     g.gain.value = gain;
     src.connect(g);
     g.connect(destination);
-    src.start();
+    const cueSeconds = slot === 'seat-sit' ? 1 : slot === 'step-approach' ? 0.35 : undefined;
+    if (cueSeconds === undefined) src.start();
+    else src.start(0, 0, Math.min(loaded.buffer.duration, cueSeconds));
+    src.onended = () => { src.disconnect(); g.disconnect(); };
     return true;
 }
 
