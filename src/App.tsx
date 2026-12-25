@@ -336,7 +336,7 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
         };
     }
     if (overlay === 'depot') {
-        const owned = (profile.owned && profile.owned.length ? profile.owned : ['corolla']);
+        const owned = (profile.owned && profile.owned.length ? profile.owned : ['wave']);
         const rows: MenuRow[] = owned.map((id, index) => {
             const car = CARS.find((item) => item.id === id);
             const mine = id === profile.carId;
@@ -351,7 +351,7 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
         return { title: 'เลือกคันรถ', rows };
     }
     if (overlay === 'showroom') {
-        const owned = profile.owned && profile.owned.length ? profile.owned : ['corolla'];
+        const owned = profile.owned && profile.owned.length ? profile.owned : ['wave'];
         const rows: MenuRow[] = CARS.map((car, index) => {
             const have = owned.indexOf(car.id) >= 0;
             return {
@@ -1328,7 +1328,7 @@ export function App() {
             voice.say(`เงินไม่พอ ${car.name} ราคา ${thaiBaht(car.price)} มีอยู่ ${thaiBaht(current.money)}`, true);
             return;
         }
-        const owned = (current.owned || ['corolla']).indexOf(id) >= 0 ? (current.owned || ['corolla']) : (current.owned || ['corolla']).concat([id]);
+        const owned = (current.owned || ['wave']).indexOf(id) >= 0 ? (current.owned || ['wave']) : (current.owned || ['wave']).concat([id]);
         const next: Profile = { ...current, money: current.money - car.price, carId: id, owned, upgrades: { ...current.upgrades } };
         commit(next);
         try {
@@ -2490,7 +2490,7 @@ export function App() {
             return;
         }
         if (which === 'depot') {
-            const owned = profileRef.current.owned && profileRef.current.owned.length ? profileRef.current.owned : ['corolla'];
+            const owned = profileRef.current.owned && profileRef.current.owned.length ? profileRef.current.owned : ['wave'];
             const id = owned[index];
             if (!id) { closeMenu(); return; }
             takeOutCar(id);
@@ -3171,7 +3171,7 @@ export function App() {
                 return;
             }
             jumpPlace(near.poi.nodeId);
-            const cars = (profileRef.current.owned || ['corolla'])
+            const cars = (profileRef.current.owned || ['wave'])
                 .map((id) => {
                     const car = CARS.find((item) => item.id === id);
                     return car ? `${car.name} รับได้ ${thaiNumber(car.seats)} คน` : id;
