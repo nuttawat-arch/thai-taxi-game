@@ -376,7 +376,7 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
             { text: 'เริ่มขับและรับงาน', detail: 'Shift T ใส่หรือถอดกุญแจ E ค้างเพื่อสตาร์ท E อีกครั้งเพื่อดับ N เปิดแอปรับงาน เลือกออนดิวตี้ แล้วกด Enter รับงาน หากต้องให้ผู้โดยสารลงก่อนถึง ให้จอดรถแล้วเลือกรายการในแอป' },
             { text: 'บังคับรถ', detail: 'ลูกศรขึ้นและลงเร่งและเบรก ลูกศรซ้ายและขวาเลี้ยว R ไฟเลี้ยวซ้าย L ไฟเลี้ยวขวา Space แตร B เบรกมือ Page Up และ Page Down เปลี่ยนเกียร์' },
             { text: 'อ่านสถานะและหาเส้นทาง', detail: 'S สถานะรถ F น้ำมัน T เวลา G จีพีเอส I กระเป๋า Y ภารกิจ Shift A ความสำเร็จ A ออโตไพลอต' },
-            { text: 'ตั้งค่ารถและค่าโดยสาร', detail: carOf(profile).noDoors ? 'M มิเตอร์ Shift M ตั้งค่าโดยสาร มอเตอร์ไซค์ไม่มีประตู เข็มขัด แอร์ หรือกระจก' : 'M มิเตอร์ Shift M ตั้งค่าโดยสาร D ประตู Shift B เข็มขัด V แอร์ X เพิ่มแอร์ Z ลดแอร์ W กระจก' },
+            { text: 'ตั้งค่ารถและค่าโดยสาร', detail: carOf(profile).noDoors ? 'M มิเตอร์ Shift M ตั้งค่าโดยสาร มอเตอร์ไซค์ไม่มีประตู เข็มขัด แอร์ หรือกระจก' : 'M มิเตอร์ Shift M ตั้งค่าโดยสาร D ประตู Shift B เข็มขัด V แอร์ X เพิ่มแอร์ Z ลดแอร์ W กระจก' + (profile.carId === 'taxi5' ? ' Shift Q กระจกคนขับ' : profile.carId === 'ofbus' ? ' Shift E ล็อกหรือปลดล็อกประตู' : '') },
             { text: 'เมนูและเสียง', detail: 'ลูกศรขึ้นลงเลือก Enter ยืนยัน Escape ปิดเมนู H เปิดคู่มือ Shift P หยุดชั่วคราว Home และ End ปรับระดับเสียง' },
         ] };
     }
@@ -2790,6 +2790,13 @@ export function App() {
             if (!e.repeat) startEngine();
             return true;
         }
+        if (phaseRef.current === 'drive' && e.shiftKey && (code === 'KeyQ' || code === 'KeyE')) {
+            if (e.repeat) return true;
+            const id = carOf(profileRef.current).id;
+            if (id === 'taxi5' && code === 'KeyQ') toggleWindow();
+            if (id === 'ofbus' && code === 'KeyE') toggleDoors();
+            return true;
+        }
         const which = overlayRef.current;
         if (which) {
             const rows = viewRows();
@@ -3483,7 +3490,7 @@ export function App() {
                             <button type="button" className="taxi-button" aria-label="อ่านสถานะรถ ปุ่ม S" onClick={readStatus}>อ่านสถานะรถ</button>
                             <button type="button" className="taxi-button" aria-label="อ่านน้ำมันที่เหลือและระยะที่วิ่งได้ ปุ่ม F" onClick={fuelReport}>อ่านน้ำมัน</button>
                             <button type="button" className="taxi-button" aria-label="แตร ปุ่ม Space" onClick={honk}>แตร</button>
-                            {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`ประตู ปุ่ม D ตอนนี้${profile.doorsLocked ? 'ล็อกอยู่ กดเพื่อปลดล็อก' : 'ปลดล็อกอยู่ กดเพื่อล็อก'}`} onClick={toggleDoors}>{profile.doorsLocked ? 'ปลดล็อกประตู' : 'ล็อกประตู'}</button>}
+                            {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`ประตู ปุ่ม D${profile.carId === 'ofbus' ? ' หรือ Shift E' : ''} ตอนนี้${profile.doorsLocked ? 'ล็อกอยู่ กดเพื่อปลดล็อก' : 'ปลดล็อกอยู่ กดเพื่อล็อก'}`} onClick={toggleDoors}>{profile.doorsLocked ? 'ปลดล็อกประตู' : 'ล็อกประตู'}</button>}
                             <button type="button" className="taxi-button" aria-label={`เบรกมือ ปุ่ม B ตอนนี้${profile.handbrake ? 'ขึ้นอยู่ กดเพื่อปลด' : 'ลงอยู่ กดเพื่อดึงขึ้น'}`} onClick={toggleHandbrake}>{profile.handbrake ? 'ปลดเบรกมือ' : 'ดึงเบรกมือ'}</button>
                             {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`เข็มขัดนิรภัย ปุ่ม Shift B ตอนนี้${profile.seatbelt ? 'คาดอยู่ กดเพื่อปลด' : 'ยังไม่คาด กดเพื่อคาด'}`} onClick={toggleSeatbelt}>{profile.seatbelt ? 'ปลดเข็มขัด' : 'คาดเข็มขัด'}</button>}
                             <button type="button" className="taxi-button" aria-label="เปิดแอปหาผู้โดยสาร ปุ่ม N หรือ Enter" onClick={openApp}>แอปหาผู้โดยสาร</button>
@@ -3502,7 +3509,7 @@ export function App() {
                             {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดแอร์ ปุ่ม V ตอนนี้${acLabel(profile.ac)}`} onClick={toggleAc}>แอร์</button>}
                             <button type="button" className="taxi-button" aria-label="เพิ่มแอร์ ปุ่ม X" onClick={() => changeAc(1)}>เพิ่มแอร์</button>
                             <button type="button" className="taxi-button" aria-label="ลดแอร์ ปุ่ม Z" onClick={() => changeAc(-1)}>ลดแอร์</button>
-                            {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดหน้าต่าง ปุ่ม W ตอนนี้${profile.windowOpen ? 'เปิดอยู่' : 'ปิดอยู่'}`} onClick={toggleWindow}>หน้าต่าง</button>}
+                            {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดหน้าต่าง ปุ่ม W${profile.carId === 'taxi5' ? ' หรือ Shift Q' : ''} ตอนนี้${profile.windowOpen ? 'เปิดอยู่' : 'ปิดอยู่'}`} onClick={toggleWindow}>หน้าต่าง</button>}
                             <button type="button" className="taxi-button" aria-label={`หยุดชั่วคราว ปุ่ม Shift P ตอนนี้${paused ? 'หยุดอยู่' : 'เล่นอยู่'}`} onClick={togglePause}>หยุดชั่วคราว</button>
                             <button type="button" className="taxi-button" aria-label="ปิดเมนู ปุ่ม Escape" onClick={closeMenu}>ปิดเมนู</button>
                         </div>
