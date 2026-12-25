@@ -100,6 +100,7 @@ const SLOTS = [
     'starter-failed',
     'ignition-key-in',
     'ignition-key-out',
+    'motorcycle-dismount',
     'ui-key-number',
     'ui-purchase',
     'ui-move',
