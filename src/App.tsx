@@ -748,13 +748,23 @@ export function App() {
         };
     }, []);
 
-    const save = useCallback((next: Profile) => {
+    const resumeRef = useRef<any>(null);
+    const checkpointAtRef = useRef(0);
+    const capture = (next: Profile) => {
+        if (phaseRef.current === 'home' && resumeRef.current) return toRecord({ ...next, resume: resumeRef.current } as Profile);
+        const drive = driveRef.current;
+        const frame = drive ? Object.fromEntries(Object.entries(drive).filter(([key, value]) => key !== 'ev' && typeof value !== 'function')) : null;
+        return toRecord({ ...next, resume: { trip: tripRef.current, job: jobRef.current, queued: queuedRef.current, drive: frame,
+            elapsed: elapsedRef.current, clock: clockAccRef.current, pickup: pickupLeftRef.current, pendingBoard: pendingBoardRef.current,
+            queuedLeft: queuedLeftRef.current, slow: slowRef.current, smooth: smoothRef.current, fuelAcc: fuelAccRef.current, fuelTick: fuelTickRef.current } } as Profile);
+    };
+    const save = useCallback((next: Profile, immediate = false) => {
         // เขียนเซฟขึ้นคลาวด์แบบหน่วง ถ้าล้มเหลวเซฟในหน่วยความจำยังอยู่ครบและพูดให้รู้
         const session = sessionRef.current;
         if (!session) return;
-        const record = toRecord(next);
+        const record = JSON.parse(JSON.stringify(capture(next)));
         if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
-        saveTimerRef.current = window.setTimeout(() => {
+        const enqueue = () => {
             saveTimerRef.current = null;
             const write = async () => {
                 const currentSession = sessionRef.current;
@@ -775,7 +785,9 @@ export function App() {
                 }
             };
             saveChainRef.current = saveChainRef.current.then(write, write);
-        }, 800);
+        };
+        if (immediate) enqueue();
+        else saveTimerRef.current = window.setTimeout(enqueue, 800);
     }, []);
 
     const commit = useCallback((next: Profile) => {
@@ -799,6 +811,7 @@ export function App() {
                     document.documentElement.dataset.saveSchema = String(result.fromSchema);
                     document.documentElement.dataset.saveMigrated = result.migrated ? 'yes' : 'no';
                 }
+                resumeRef.current = (merged as any).resume ?? null;
                 profileRef.current = merged;
                 setProfile(merged);
                 setNameDraft(merged.driverName || '');
@@ -873,6 +886,7 @@ export function App() {
         pausedRef.current = false;
         setPaused(false);
         setUi((n) => n + 1);
+        save(profileRef.current, true);
     };
 
     const openOffer = (next: Job, line: string) => {
@@ -900,6 +914,7 @@ export function App() {
         tripRef.current = null;
         setTrip(null);
         pickupLeftRef.current = 0;
+        save(profileRef.current, true);
         later(() => openMenu('app'), 2000);
     };
 
@@ -1387,7 +1402,7 @@ export function App() {
      */
     const copySave = () => {
         let data = '';
-        try { data = JSON.stringify(toRecord(profileRef.current)); } catch { data = ''; }
+        try { data = JSON.stringify(capture(profileRef.current)); } catch { data = ''; }
         if (!data) { voice.say('ส่งออกเซฟไม่สำเร็จ ลองอีกครั้ง', true); shutQuiet(); return; }
         const done = (ok: boolean) => {
             if (ok) voice.say('คัดลอกเซฟไปที่คลิปบอร์ดแล้ว เอาไปวางเก็บไว้ในโน้ตหรือส่งเข้าตัวเองได้เลย', true);
@@ -1403,7 +1418,7 @@ export function App() {
 
     const openSaveTab = () => {
         let data = '';
-        try { data = JSON.stringify(toRecord(profileRef.current)); } catch { data = ''; }
+        try { data = JSON.stringify(capture(profileRef.current)); } catch { data = ''; }
         if (!data) { voice.say('ส่งออกเซฟไม่สำเร็จ ลองอีกครั้ง', true); shutQuiet(); return; }
         const stamp = new Date().toISOString().slice(0, 10);
         const name = `ขับรถส่งผู้โดยสาร-เซฟ-${stamp}.json`;
@@ -1439,6 +1454,12 @@ export function App() {
                     return;
                 }
                 const merged = parsed.record.profile as Profile;
+                resumeRef.current = (merged as any).resume ?? null;
+                if (resumeRef.current && phaseRef.current === 'drive') {
+                    voice.say('กลับไปหน้าเริ่มเกมก่อนนำเข้าเซฟที่มีเที่ยวค้าง', true);
+                    resumeRef.current = null;
+                    return;
+                }
                 commit(merged);
                 setNameDraft(merged.driverName || '');
                 setHasSave(true);
@@ -1684,6 +1705,7 @@ export function App() {
             overlayRef.current = 'accepted';
             setOverlay('accepted');
             setSel(0);
+            save(profileRef.current, true);
             return;
         }
         voice.say(`รับงานแล้ว ${current.riders > 1 ? `ผู้โดยสาร ${thaiNumber(current.riders)} คน ` : ''}มีเวลาสิบนาทีไปรับ ${current.rider} ที่ ${nodeName(current.pickupNode)} กด Enter เพื่อออกรถ`, true);
@@ -1691,6 +1713,7 @@ export function App() {
         overlayRef.current = 'accepted';
         setOverlay('accepted');
         setSel(0);
+        save(profileRef.current, true);
     };
 
     const acceptCharter = (price: number) => {
@@ -1726,6 +1749,7 @@ export function App() {
         overlayRef.current = null;
         setOverlay(null);
         setUi((n) => n + 1);
+        save(profileRef.current, true);
         voice.say(`รับงานที่สองแล้ว ${accepted.rider} รออยู่ ไปรับได้หลังจบงานปัจจุบัน มีเวลาสิบนาที`, true);
     };
 
@@ -1928,7 +1952,7 @@ export function App() {
             reviewText(currentJob.pref, stars),
         );
         const unlocked = checkAchievements(reviewed);
-        commit(unlocked.length ? { ...reviewed, achievements: (reviewed.achievements || []).concat(unlocked.map((item) => item.id)) } : reviewed);
+        const settled = unlocked.length ? { ...reviewed, achievements: (reviewed.achievements || []).concat(unlocked.map((item) => item.id)) } : reviewed;
         if (unlocked.length) {
             later(() => {
                 for (const item of unlocked) {
@@ -1946,6 +1970,8 @@ export function App() {
         pickupLeftRef.current = 0;
         offerRef.current = null;
         setOffer(null);
+        commit(settled);
+        save(settled, true);
         try { audio.cash(); } catch { /* เสียงไม่ควรทำให้การปิดงานล้มเหลว */ }
         // บรรทัดความไว้ใจต้องมาหลังจากคำนวณ reviewed แล้ว ไม่งั้นจะอ้างตัวแปรก่อนประกาศ
         parts.push(`ความไว้ใจตอนนี้ ${thaiNumber(reviewed.trust)} จากหนึ่งร้อย ${trustLine(reviewed)}`);
@@ -2006,6 +2032,7 @@ export function App() {
         queuedLeftRef.current = 0;
         pendingBoardRef.current = false;
         shutQuiet();
+        save(profileRef.current, true);
         voice.say(`${passenger.rider} ลงรถแล้ว ยกเลิกเที่ยวนี้โดยไม่คิดค่าโดยสาร`, true);
     };
 
@@ -2042,7 +2069,8 @@ export function App() {
             later(() => lockDoors(), lastSeatDelay + 2700);
         }
         if (!profileRef.current.meterOn) later(() => voice.say('มิเตอร์ยังปิดอยู่ เปิดก่อนถึงที่หมาย ไม่งั้นผู้โดยสารไม่ยอมจ่าย', true), 3200);
-        later(() => startTrip(target.legs, 'drop', target.node), lastSeatDelay + 2800);
+        save(profileRef.current, true);
+        later(() => { if (jobRef.current === nextJob) startTrip(target.legs, 'drop', target.node); }, lastSeatDelay + 2800);
     };
     boardPassengerRef.current = () => {
         const currentJob = jobRef.current;
@@ -2078,6 +2106,7 @@ export function App() {
         if (currentTrip.kind === 'pickup') {
             if (!isBike() && profileRef.current.doorsLocked) {
                 pendingBoardRef.current = true;
+                save(profileRef.current, true);
                 voice.say('ถึงจุดรับแล้ว ประตูยังล็อกอยู่ ผู้โดยสารเปิดประตูไม่ได้ ปลดล็อกด้วย D', true);
                 if (autoRef.current) later(() => unlockDoors(), 1400);
                 return;
@@ -2480,6 +2509,7 @@ export function App() {
             } else {
                 jobRef.current = null;
                 setJob(null);
+                save(profileRef.current, true);
                 voice.say('ยกเลิกงานนี้แล้ว กลับไปที่แอปหาผู้โดยสาร', true);
                 later(() => openMenu('app'), 1200);
             }
@@ -3026,7 +3056,11 @@ export function App() {
             const dt = Math.min(0.2, Math.max(0, (now - last) / 1000));
             last = now;
             const drive = driveRef.current;
-            if (phaseRef.current !== 'drive') return;
+            if (phaseRef.current !== 'drive' || document.hidden) return;
+            if ((drive || jobRef.current) && now - checkpointAtRef.current >= 4000) {
+                checkpointAtRef.current = now;
+                save(profileRef.current, true);
+            }
             if (!drive) {
                 tickAmbience(now, null);
                 return;
@@ -3255,7 +3289,8 @@ export function App() {
                 return;
             }
             const merged = parsed.record.profile as Profile;
-            profileRef.current = merged;
+            resumeRef.current = (merged as any).resume ?? null;
+                profileRef.current = merged;
             setProfile(merged);
             setHasSave(true);
             const line = `เข้าสู่ระบบแล้ว ยินดีต้อนรับ ${display} เซฟบนคลาวด์มีเงิน ${thaiBaht(merged.money)} ระดับ ${thaiNumber(merged.level)} เที่ยว ${thaiNumber(merged.trips)} ครั้ง`;
@@ -3324,13 +3359,59 @@ export function App() {
         }, 900);
     };
 
+    const restoreRun = (r: any) => {
+        const frame = r?.drive;
+        let trip: Trip | null = r?.trip ?? null;
+        const job: Job | null = r?.job ?? null;
+        const connecting = !!job?.dropNode && (!trip || trip.kind === 'pickup') && !r.pendingBoard;
+        if (connecting && job && Array.isArray(job.dropLegs) && job.dropLegs.length) {
+            trip = { kind: 'drop', target: job.dropNode!, legs: job.dropLegs,
+                meters: job.dropMeters, par: Math.round(job.dropMeters / 9 + 20), charter: !!job.charter };
+        }
+        if (!trip && !job && !r?.queued) return false;
+        if (trip && (!Array.isArray(trip.legs) || !trip.legs.length || typeof trip.target !== 'string')) return false;
+        if (trip && !connecting && (!frame || !Number.isInteger(frame.leg) || frame.leg < 0 || frame.leg >= trip.legs.length || !Number.isFinite(frame.along))) return false;
+        const current = profileRef.current;
+        if (trip) {
+            const ev = makeEv();
+            const drive = new Drive(trip.legs, { ...ev, speak: () => {} }, Math.round(maxSpeed(current) * (current.rain ? .75 : 1)));
+            if (!connecting) for (const k of Object.keys(drive)) {
+                if (k !== 'ev' && k !== 'legs' && k !== 'maxSpeed' && typeof drive[k] !== 'function' && Object.prototype.hasOwnProperty.call(frame, k)) drive[k] = frame[k];
+            }
+            drive.ev = ev;
+            drive.fuelNote = ev.fuelNote;
+            drive.release();
+            drive.handbrake = current.handbrake;
+            drive.gear = current.gear;
+            drive.setContext(trip.kind === 'drop' ? job?.rider ?? null : null, nodeName(trip.target));
+            driveRef.current = drive;
+            arrivedRef.current = !!drive.isArrived && !r.pendingBoard;
+        }
+        tripRef.current = trip; setTrip(trip);
+        jobRef.current = job; setJob(job);
+        queuedRef.current = r.queued ?? null; setQueued(queuedRef.current);
+        pendingBoardRef.current = !!r.pendingBoard;
+        elapsedRef.current = connecting ? 0 : Number(r.elapsed) || 0;
+        clockAccRef.current = Number(r.clock) || 0;
+        pickupLeftRef.current = Number(r.pickup) || 0;
+        queuedLeftRef.current = Number(r.queuedLeft) || 0;
+        slowRef.current = Number(r.slow) || 0;
+        smoothRef.current = Number.isFinite(r.smooth) ? r.smooth : 3;
+        fuelAccRef.current = Number(r.fuelAcc) || 0;
+        fuelTickRef.current = Number(r.fuelTick) || 0;
+        if (job && !trip) openMenu('accepted');
+        return true;
+    };
+
     const startInner = (nextMode: VoiceMode) => {
         // จังหวะที่ผู้เล่นกดเริ่ม คือจังหวะเดียวที่ปลดล็อกเสียงทั้งหมด
         // เปิดบริบทเสียงของเกมและของบรรยากาศตรงนี้เลย ทั้งคู่จะได้ทำงานทันทีไม่ต้องรอจังหวะถัดไป
         try { audio.ensure(); } catch { /* เปิดไม่ได้ก็เล่นต่อ */ }
         // รถเริ่มจากศูนย์: ยังไม่ใส่กุญแจ เครื่องดับ เบรกมือขึ้น ยังไม่คาดเข็มขัด ประตูล็อก แอร์ปิด
         const inert = profileRef.current;
-        commit({ ...inert, ignition: 'off', seatbelt: false, handbrake: true, doorsLocked: true, gear: 'D', ac: 0, windowOpen: false });
+        const resumed = restoreRun(resumeRef.current);
+        resumeRef.current = null;
+        if (!resumed) commit({ ...inert, ignition: 'off', seatbelt: false, handbrake: true, doorsLocked: true, gear: 'D', ac: 0, windowOpen: false });
         try { audio.stopEngine(); } catch { /* ไม่มีเครื่องให้ดับ */ }
         // เสียงต้องไม่บล็อกการเริ่มเกม: เริ่มเกมก่อน แล้วค่อยปลุกเสียงเบื้องหลัง
         later(() => {
@@ -3351,6 +3432,7 @@ export function App() {
         setPhase('drive');
         try {
             audio.setEngine(profileRef.current.carId);
+            if (resumed && profileRef.current.ignition === 'running') audio.startEngine();
         } catch {
             // เครื่องเสียงเปิดไม่ได้ก็ยังเล่นได้
         }
@@ -3362,6 +3444,17 @@ export function App() {
         }
         voice.say('กำลังโหลดเสียง', true);
         const current = profileRef.current;
+        if (resumed) {
+            const trip = tripRef.current;
+            const job = jobRef.current;
+            const drive = driveRef.current;
+            const left = thaiDistance(drive?.totalLeft ?? 0);
+            voice.say(pendingBoardRef.current ? 'กลับมาแล้ว จอดรอผู้โดยสารอยู่ ปลดล็อกประตูก่อน' :
+                trip?.kind === 'drop' && job ? `กลับมาแล้ว กำลังส่ง${job.rider} ไป${nodeName(trip.target)} เหลือ ${left}` :
+                trip ? `กลับมาแล้ว กำลังเดินทางไป${nodeName(trip.target)} เหลือ ${left}` : `กลับมาแล้ว มีงานของ${job?.rider || 'ผู้โดยสาร'} รออยู่`, true);
+            later(() => appRef.current?.focus(), 100);
+            return;
+        }
         voice.say(`เริ่มงานแล้ว รถ ${carOf(current).name} กด Shift T แล้ว E ค้างเพื่อสตาร์ท กด H เพื่อดูคู่มือ`, true);
         later(() => {
             appRef.current?.focus();
