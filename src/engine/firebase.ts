@@ -123,6 +123,7 @@ export async function cloudReadSave(session: CloudSession): Promise<CloudResult<
     try {
         const res = await fetch(docUrl(session.uid), {
             method: 'GET',
+            cache: 'no-store',
             headers: { Authorization: `Bearer ${session.idToken}` },
         });
         if (res.status === 404) return { ok: true, value: null };
