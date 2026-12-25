@@ -98,7 +98,12 @@ function ignitionText(state: string): string {
     return 'ยังไม่ใส่กุญแจ';
 }
 
-function describePref(id: string): string {
+function describePref(id: string, bike = false): string {
+    if (bike) {
+        if (id === 'fussy') return 'ผู้โดยสารขอให้ออกตัวนุ่ม ๆ และไม่เบรกกระชาก';
+        if (id === 'carsick' || id === 'cold') return 'ผู้โดยสารขอให้ขับนุ่ม ๆ ไม่เร่งหรือชะลอกะทันหัน';
+        return 'ผู้โดยสารขอให้ขับด้วยความเร็วสม่ำเสมอ';
+    }
     return prefById(id).line;
 }
 
@@ -1757,7 +1762,7 @@ export function App() {
         voice.say(`ตกลงราคาเหมา ${thaiBaht(price)} แล้ว มีเวลาสิบห้านาทีเตรียมรถไปส่งที่${current.charter.name}`, true);
         autoRoutine(current.pref);
         const pref = current.pref;
-        later(() => voice.say(describePref(pref), true), 1500);
+        later(() => voice.say(describePref(pref, carOf(profileRef.current).noDoors), true), 1500);
         startTrip(current.dropLegs, 'drop', current.charter.name, true);
     };
 
@@ -1882,7 +1887,13 @@ export function App() {
         }
         const late = !currentJob.charter && elapsedRef.current > currentTrip.par;
         const smooth = Math.max(0, Math.min(3, smoothRef.current + smoothBonus(current.upgrades) - 1));
-        const comfort = rateComfort(currentJob.pref, current.ac, current.windowOpen, {
+        const bikeStars = Math.round(smooth);
+        const comfort = carOf(current).noDoors ? {
+            stars: bikeStars,
+            line: `ผู้โดยสารให้ ${thaiNumber(bikeStars)} ดาวจากความนุ่มนวลในการขับ`,
+            detail: describePref(currentJob.pref, true),
+            percent: Math.round(smooth * 100 / 3),
+        } : rateComfort(currentJob.pref, current.ac, current.windowOpen, {
             acPower: acPower(current.upgrades),
             smooth,
             seats: levelOf(current.upgrades, 'seats'),
@@ -2084,7 +2095,7 @@ export function App() {
             if (!car.noDoors) later(() => { spatial.playAt(door, door + '-close', 1); }, delay + 2600);
         });
         voice.say(`${car.noDoors ? '' : 'ประตูเปิด '}${currentJob.rider} ขึ้นรถแล้ว${car.noDoors ? '' : ` นั่ง${seatInfo.label}`} ไปส่งที่ ${nodeName(target.node)} ไกล ${thaiDistance(target.meters)}`, true);
-        later(() => voice.say(describePref(currentJob.pref), true), 1800);
+        later(() => voice.say(describePref(currentJob.pref, carOf(profileRef.current).noDoors), true), 1800);
         if (autoRef.current) {
             later(() => applyPrefForPassenger(currentJob.pref), 2600);
             later(() => lockDoors(), lastSeatDelay + 2700);
@@ -2254,7 +2265,7 @@ export function App() {
         if (carOf(profileRef.current).noDoors) {
             // มอเตอร์ไซค์ไม่มีแอร์ ไม่มีหน้าต่าง มีแต่เปิดมิเตอร์
             commit({ ...profileRef.current, meterOn: true });
-            voice.say('มอเตอร์ไซค์ไม่มีแอร์และหน้าต่าง เปิดมิเตอร์ให้แล้ว', true);
+            voice.say('ออโตไพลอตเปิดมิเตอร์ให้แล้ว', true);
             return;
         }
         const target: Partial<Profile> = {};
@@ -2288,14 +2299,14 @@ export function App() {
         if (!driveRef.current) {
             autoWantedRef.current = true;
             setAuto(true);
-            voice.say('ออโตไพลอตพร้อมแล้ว รับงานเมื่อไรจะจัดรถให้ทั้งชุด ทั้งประตู เข็มขัด เบรกมือ และแอร์', true);
+            voice.say(carOf(profileRef.current).noDoors ? 'ออโตไพลอตพร้อมแล้ว จะช่วยขับเมื่อเริ่มเดินทาง' : 'ออโตไพลอตพร้อมแล้ว รับงานเมื่อไรจะจัดรถให้ทั้งชุด ทั้งประตู เข็มขัด เบรกมือ และแอร์', true);
             return;
         }
         autoRef.current = true;
         if (profileRef.current.handbrake) setHandbrake(false, true);
-        if (!profileRef.current.seatbelt) toggleSeatbelt();
+        if (!carOf(profileRef.current).noDoors && !profileRef.current.seatbelt) toggleSeatbelt();
         setAuto(true);
-        voice.say('ออโตไพลอตเปิด ขับให้แล้ว และจะจัดแอร์กับหน้าต่างให้ตรงใจผู้โดยสารด้วย', true);
+        voice.say(carOf(profileRef.current).noDoors ? 'ออโตไพลอตเปิด ขับให้แล้ว' : 'ออโตไพลอตเปิด ขับให้แล้ว และจะจัดแอร์กับหน้าต่างให้ตรงใจผู้โดยสารด้วย', true);
         const currentJob = jobRef.current;
         if (currentJob && tripRef.current && tripRef.current.kind === 'drop') applyPrefForPassenger(currentJob.pref);
     };
