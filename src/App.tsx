@@ -65,7 +65,7 @@ const COFFEE_SWEETS = [
 
 const GUARD_MS = 1200;
 
-type Overlay = null | 'app' | 'offer' | 'accepted' | 'inventory' | 'shop' | 'gps' | 'fare' | 'done' | 'garage' | 'rest' | 'coffee' | 'drive' | 'fuel' | 'showroom' | 'depot' | 'data' | 'help' | 'debug' | 'achv' | 'qty' | 'park' | 'missions' | 'admin';
+type Overlay = null | 'app' | 'offer' | 'accepted' | 'inventory' | 'shop' | 'gps' | 'fare' | 'done' | 'garage' | 'rest' | 'coffee' | 'drive' | 'fuel' | 'showroom' | 'depot' | 'data' | 'help' | 'guide' | 'debug' | 'achv' | 'qty' | 'park' | 'missions' | 'admin';
 type Trip = { kind: 'pickup' | 'drop' | 'coffee' | 'self'; target: string; par: number; meters: number; charter: boolean; legs: any[] };
 type Job = { story: Story | null; deadline: number; rider: string; riders: number; seats?: ReturnType<typeof spatial.seatFor>[]; pickupNode: string; pickupMeters: number; pickupLegs: any[]; dropNode: string | null; dropMeters: number; dropLegs: any[]; pref: string; charter: CharterRoute | null; price: number; gov: boolean; bonus: number };
 type MenuData = { title: string; rows: MenuRow[] };
@@ -182,11 +182,11 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
                     text: `${thaiNumber(3)} หาร้านกาแฟใกล้ ๆ`,
                     detail: 'กด Enter เพื่อขับไปร้านกาแฟที่ใกล้ที่สุด เมื่อถึงแล้วจะเปิดเมนูร้านกาแฟ ซื้อกาแฟดื่มแก้อาการง่วง',
                 },
-                ...((profile.owned || []).some((id) => id !== profile.carId) ? [{
+                {
                     key: 'depot',
                     text: `${thaiNumber(4)} สลับคันรถ`,
                     detail: `ตอนนี้ใช้ ${carOf(profile).name} รับได้ ${thaiNumber(carOf(profile).seats)} คน กด Enter เพื่อเลือกรถคันอื่นที่มีอยู่ในมือ`,
-                }] : []),
+                },
                 ...(admin ? [{
                     key: 'admin',
                     text: `${thaiNumber(9)} เมนูผู้ดูแล`,
@@ -362,6 +362,15 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
         });
         rows.push({ text: `${thaiNumber(rows.length + 1)} ออกจากโชว์รูม`, detail: 'กด Enter หรือ Escape เพื่อออก' });
         return { title: 'โชว์รูมรถ', rows };
+    }
+    if (overlay === 'guide') {
+        return { title: 'คู่มือเกมและปุ่มช่วยเหลือ', rows: [
+            { text: 'เริ่มขับและรับงาน', detail: 'Shift T ใส่กุญแจ Enter สตาร์ท N เปิดแอปรับงาน เลือกออนดิวตี้ แล้วกด Enter รับงาน' },
+            { text: 'บังคับรถ', detail: 'ลูกศรขึ้นและลงเร่งและเบรก ลูกศรซ้ายและขวาเลี้ยว R ไฟเลี้ยวซ้าย L ไฟเลี้ยวขวา Space แตร B เบรกมือ Page Up และ Page Down เปลี่ยนเกียร์' },
+            { text: 'อ่านสถานะและหาเส้นทาง', detail: 'S สถานะรถ F น้ำมัน T เวลา G จีพีเอส I กระเป๋า Y ภารกิจ Shift A ความสำเร็จ A ออโตไพลอต' },
+            { text: 'ตั้งค่ารถและค่าโดยสาร', detail: carOf(profile).noDoors ? 'M มิเตอร์ Shift M ตั้งค่าโดยสาร มอเตอร์ไซค์ไม่มีประตู เข็มขัด แอร์ หรือกระจก' : 'M มิเตอร์ Shift M ตั้งค่าโดยสาร D ประตู Shift B เข็มขัด V แอร์ X เพิ่มแอร์ Z ลดแอร์ W กระจก' },
+            { text: 'เมนูและเสียง', detail: 'ลูกศรขึ้นลงเลือก Enter ยืนยัน Escape ปิดเมนู H เปิดคู่มือ Shift P หยุดชั่วคราว Home และ End ปรับระดับเสียง' },
+        ] };
     }
     if (overlay === 'help') {
         const nearest = fuelStations()
@@ -1063,7 +1072,7 @@ export function App() {
     };
 
     const lockDoors = () => {
-        if (isBike()) return;
+        if (isBike()) { voice.say('มอเตอร์ไซค์ไม่มีประตูให้ล็อก', true); return; }
         const current = profileRef.current;
         if (current.doorsLocked) {
             voice.say('ประตูล็อกอยู่แล้ว', true);
@@ -1075,7 +1084,7 @@ export function App() {
     };
 
     const toggleSeatbelt = () => {
-        if (isBike()) return;
+        if (isBike()) { voice.say('มอเตอร์ไซค์ไม่มีเข็มขัดนิรภัย ใส่หมวกกันน็อกแทนแล้วกัน', true); return; }
         const current = profileRef.current;
         const next = !current.seatbelt;
         commit({ ...current, seatbelt: next });
@@ -1098,7 +1107,6 @@ export function App() {
     };
 
     const toggleDoors = () => {
-        if (isBike()) return;
         if (profileRef.current.doorsLocked) unlockDoors();
         else lockDoors();
     };
@@ -1850,13 +1858,8 @@ export function App() {
                 parts.push(`${story.failLine} ไม่ได้โบนัส และความไว้ใจลดลง`);
             }
         }
-        if (!car.noDoors) {
-            for (const [index, seat] of (currentJob.seats ?? [spatial.seatFor(0, car.seats)]).entries()) {
-                const door = seat.x > 0 ? 'door-right' : 'door-left';
-                later(() => spatial.playAt(door, door + '-open', 1), index * 280);
-                later(() => spatial.playAt(door, door + '-close', 1), index * 280 + 900);
-            }
-        }
+        audio.doorMove(true, 'left');
+        later(() => audio.doorMove(false, 'left'), 900);
         if (!current.seatbelt && !carOf(current).noDoors) {
             total = Math.max(0, total - 200);
             parts.push('ไม่ได้คาดเข็มขัดนิรภัย โดนปรับ สองร้อย บาท');
@@ -1977,7 +1980,7 @@ export function App() {
             later(() => spatial.seatSit(seat, 0.8), delay + 2050);
             if (!car.noDoors) later(() => { spatial.playAt(door, door + '-close', 1); }, delay + 2600);
         });
-        voice.say(`${car.noDoors ? '' : 'ประตูเปิด '}${currentJob.rider} ขึ้นรถแล้ว${car.noDoors ? '' : ` นั่ง${seatInfo.label}`} ไปส่งที่ ${nodeName(target.node)} ไกล ${thaiDistance(target.meters)}`, true);
+        voice.say(`${car.noDoors ? '' : 'ประตูเปิด '}${currentJob.rider} ขึ้นรถแล้ว นั่ง${seatInfo.label} ไปส่งที่ ${nodeName(target.node)} ไกล ${thaiDistance(target.meters)}`, true);
         later(() => voice.say(describePref(currentJob.pref), true), 1800);
         if (autoRef.current) {
             later(() => applyPrefForPassenger(currentJob.pref), 2600);
@@ -2005,7 +2008,7 @@ export function App() {
             const names = here.map((poi) => poi.name).join(' และ ');
             voice.say(here.length ? `ถึง${nodeName(currentTrip.target)} แล้ว ที่นี่มี ${names} กด Enter เพื่อเข้า` : `ถึง${nodeName(currentTrip.target)} แล้ว ที่นี่ไม่มีร้านค้าหรือปั๊ม`, true);
             setUi((n) => n + 1);
-            if (current.fuel <= 0) later(outOfFuel, 1200);
+            if (left <= 0) later(outOfFuel, 1200);
             return;
         }
         if (!currentJob) return;
@@ -2018,7 +2021,7 @@ export function App() {
             return;
         }
         if (currentTrip.kind === 'pickup') {
-            if (!isBike() && profileRef.current.doorsLocked) {
+            if (profileRef.current.doorsLocked) {
                 pendingBoardRef.current = true;
                 voice.say('ถึงจุดรับแล้ว ประตูยังล็อกอยู่ ผู้โดยสารเปิดประตูไม่ได้ ปลดล็อกด้วย D', true);
                 if (autoRef.current) later(() => unlockDoors(), 1400);
@@ -2248,7 +2251,7 @@ export function App() {
     };
 
     const toggleAc = () => {
-        if (isBike()) return;
+        if (isBike()) { voice.say('มอเตอร์ไซค์ไม่มีแอร์ ลมธรรมชาติทั้งนั้น', true); return; }
         // เปิดหรือปิดแอร์แล้วต้องได้ยินเสียงแอร์จากด้านหน้า ระดับดังตามแรงลม
         later(() => {
             const ac = profileRef.current.ac;
@@ -2261,7 +2264,7 @@ export function App() {
     };
 
     const changeAc = (delta: number) => {
-        if (isBike()) return;
+        if (isBike()) { voice.say('มอเตอร์ไซค์ไม่มีแอร์ให้ปรับ', true); return; }
         if (!requireEngine('เพิ่มหรือลดแอร์')) return;
         if (profileRef.current.ac <= 0) {
             voice.say('แอร์ปิดอยู่ กด V เปิดแอร์ก่อน แล้วค่อยเพิ่มหรือลด', true);
@@ -2282,7 +2285,7 @@ export function App() {
     };
 
     const toggleWindow = () => {
-        if (isBike()) return;
+        if (isBike()) { voice.say('มอเตอร์ไซค์ไม่มีหน้าต่างให้เปิดปิด', true); return; }
         if (!requireEngine('เปิดหรือปิดหน้าต่าง')) return;
         const open = !profileRef.current.windowOpen;
         // กระจกฝั่งคนขับอยู่ข้างตัวเขา ฝั่งซ้ายคือฝั่งผู้โดยสาร
@@ -2714,6 +2717,11 @@ export function App() {
 
     const handleKey = (e: KeyboardEvent): boolean => {
         const code = e.code;
+        if (code === 'KeyH' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
+            if (overlayRef.current === 'guide') closeMenu();
+            else openMenu('guide');
+            return true;
+        }
         if (code === 'KeyP' && e.shiftKey) {
             togglePause();
             return true;
@@ -2827,7 +2835,6 @@ export function App() {
         if (code === 'KeyA') { toggleAuto(); return true; }
         if (code === 'KeyM' && e.shiftKey) { openFareSetting(); return true; }
         if (code === 'KeyM') { toggleMeter(); return true; }
-        if (isBike() && (['KeyV', 'KeyX', 'KeyZ', 'KeyW', 'KeyD'].includes(code) || (code === 'KeyB' && e.shiftKey))) return true;
         if (code === 'KeyV') { toggleAc(); return true; }
         if (code === 'KeyX') { changeAc(1); return true; }
         if (code === 'KeyZ') { changeAc(-1); return true; }
@@ -3270,7 +3277,7 @@ export function App() {
         }
         voice.say('กำลังโหลดเสียง', true);
         const current = profileRef.current;
-        voice.say(`เริ่มงานแล้ว ${current.driverName ? `คุณ${current.driverName} ` : ''}ตอนนี้ ${thaiClock(current.minutes)} มีเงิน ${thaiBaht(current.money)} รถของคุณคือ ${carOf(current).name} กด Shift T ใส่กุญแจ แล้วกด Enter สตาร์ทเครื่องก่อน จากนั้นกด T ฟังเวลา กด I กระเป๋า กด G จีพีเอส กด S อ่านสถานะรถ กด Shift P หยุดชั่วคราว ร้านค้า อู่รถ และปั๊มน้ำมัน ต้องขับไปถึงแล้วกด Enter`, true);
+        voice.say(`เริ่มงานแล้ว รถ ${carOf(current).name} กด Shift T แล้ว Enter เพื่อสตาร์ท กด H เพื่อดูคู่มือ`, true);
         later(() => {
             appRef.current?.focus();
             openMenu('app');
@@ -3348,7 +3355,7 @@ export function App() {
                         <button type="button" className="taxi-button" aria-label="ไปที่อู่รถของฉัน เพื่อเลือกรถคันที่จะออกรถวันนี้" onClick={() => (accountRef.current ? startAtGarage(mode === 'tts' ? 'tts' : 'sr') : voice.say('เข้าสู่ระบบหรือสร้างบัญชีก่อน แล้วค่อยกดไปที่อู่รถ', true))}>ไปที่อู่รถของฉัน</button>
                     </div>
                     {hasSave ? <p>มีเซฟเดิมอยู่ เงิน {thaiBaht(profile.money)} เลเวล {thaiNumber(profile.level)} เที่ยวที่แล้วเล่นไว้ {thaiNumber(profile.trips)} เที่ยว</p> : null}
-                    <p>ปุ่มที่ใช้ Shift T ใส่หรือถอดกุญแจ Enter สตาร์ทเครื่องและเปิดแอป R ไฟเลี้ยวซ้าย L ไฟเลี้ยวขวา N เปิดแอป I กระเป๋า S อ่านสถานะรถ F อ่านน้ำมัน G จีพีเอส Y ภารกิจ Shift A ความสำเร็จ A ออโตไพลอต T รายงานเวลา M เปิดปิดมิเตอร์ Shift M ตั้งค่าโดยสาร V เปิดปิดแอร์ X เพิ่มแอร์ Z ลดแอร์ W เปิดปิดหน้าต่าง Shift P หยุดชั่วคราว Space แตร D ล็อกหรือปลดล็อกประตู B เบรกมือ Shift B คาดเข็มขัด Shift J ย้ายเวลาสำหรับทดสอบ Escape ปิดเมนู ลูกศรขึ้นคันเร่ง ลูกศรลงเบรก ลูกศรซ้ายขวาเลี้ยว</p>
+                    <p>กด H หรือปุ่มช่วยเหลือเพื่อดูวิธีเล่น</p>
                 </Group>
             ) : (
                 <Group label="เกม" heading>
@@ -3411,10 +3418,11 @@ export function App() {
                             <button type="button" className="taxi-button" aria-label="อ่านสถานะรถ ปุ่ม S" onClick={readStatus}>อ่านสถานะรถ</button>
                             <button type="button" className="taxi-button" aria-label="อ่านน้ำมันที่เหลือและระยะที่วิ่งได้ ปุ่ม F" onClick={fuelReport}>อ่านน้ำมัน</button>
                             <button type="button" className="taxi-button" aria-label="แตร ปุ่ม Space" onClick={honk}>แตร</button>
-                            {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`ประตู ปุ่ม D ตอนนี้${profile.doorsLocked ? 'ล็อกอยู่ กดเพื่อปลดล็อก' : 'ปลดล็อกอยู่ กดเพื่อล็อก'}`} onClick={toggleDoors}>{profile.doorsLocked ? 'ปลดล็อกประตู' : 'ล็อกประตู'}</button>}
+                            <button type="button" className="taxi-button" aria-label={`ประตู ปุ่ม D ตอนนี้${profile.doorsLocked ? 'ล็อกอยู่ กดเพื่อปลดล็อก' : 'ปลดล็อกอยู่ กดเพื่อล็อก'}`} onClick={toggleDoors}>{profile.doorsLocked ? 'ปลดล็อกประตู' : 'ล็อกประตู'}</button>
                             <button type="button" className="taxi-button" aria-label={`เบรกมือ ปุ่ม B ตอนนี้${profile.handbrake ? 'ขึ้นอยู่ กดเพื่อปลด' : 'ลงอยู่ กดเพื่อดึงขึ้น'}`} onClick={toggleHandbrake}>{profile.handbrake ? 'ปลดเบรกมือ' : 'ดึงเบรกมือ'}</button>
-                            {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`เข็มขัดนิรภัย ปุ่ม Shift B ตอนนี้${profile.seatbelt ? 'คาดอยู่ กดเพื่อปลด' : 'ยังไม่คาด กดเพื่อคาด'}`} onClick={toggleSeatbelt}>{profile.seatbelt ? 'ปลดเข็มขัด' : 'คาดเข็มขัด'}</button>}
+                            <button type="button" className="taxi-button" aria-label={`เข็มขัดนิรภัย ปุ่ม Shift B ตอนนี้${profile.seatbelt ? 'คาดอยู่ กดเพื่อปลด' : 'ยังไม่คาด กดเพื่อคาด'}`} onClick={toggleSeatbelt}>{profile.seatbelt ? 'ปลดเข็มขัด' : 'คาดเข็มขัด'}</button>
                             <button type="button" className="taxi-button" aria-label="เปิดแอปหาผู้โดยสาร ปุ่ม N หรือ Enter" onClick={openApp}>แอปหาผู้โดยสาร</button>
+                            <button type="button" className="taxi-button" onClick={() => openMenu('guide')} aria-label="ช่วยเหลือ ปุ่ม H">ช่วยเหลือ</button>
                             <button type="button" className="taxi-button" aria-label="กระเป๋า ปุ่ม I" onClick={() => openMenu('inventory')}>กระเป๋า</button>
                             <button type="button" className="taxi-button" aria-label="จีพีเอส ปุ่ม G" onClick={() => openMenu('gps')}>จีพีเอส</button>
                             <button type="button" className="taxi-button" aria-label="ภารกิจที่รับได้ ปุ่ม Y" onClick={openMissions}>ภารกิจ</button>
@@ -3426,22 +3434,15 @@ export function App() {
                             <button type="button" className="taxi-button" aria-label="รายงานเวลา ปุ่ม T" onClick={reportTime}>รายงานเวลา</button>
                             <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดมิเตอร์ ปุ่ม M ตอนนี้${profile.meterOn ? 'เปิดอยู่' : 'ปิดอยู่'}`} onClick={toggleMeter}>มิเตอร์</button>
                             <button type="button" className="taxi-button" aria-label="ตั้งค่าโดยสาร ปุ่ม Shift M" onClick={openFareSetting}>ตั้งค่าโดยสาร</button>
-                            {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดแอร์ ปุ่ม V ตอนนี้${acLabel(profile.ac)}`} onClick={toggleAc}>แอร์</button>}
+                            <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดแอร์ ปุ่ม V ตอนนี้${acLabel(profile.ac)}`} onClick={toggleAc}>แอร์</button>
                             <button type="button" className="taxi-button" aria-label="เพิ่มแอร์ ปุ่ม X" onClick={() => changeAc(1)}>เพิ่มแอร์</button>
                             <button type="button" className="taxi-button" aria-label="ลดแอร์ ปุ่ม Z" onClick={() => changeAc(-1)}>ลดแอร์</button>
-                            {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดหน้าต่าง ปุ่ม W ตอนนี้${profile.windowOpen ? 'เปิดอยู่' : 'ปิดอยู่'}`} onClick={toggleWindow}>หน้าต่าง</button>}
+                            <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดหน้าต่าง ปุ่ม W ตอนนี้${profile.windowOpen ? 'เปิดอยู่' : 'ปิดอยู่'}`} onClick={toggleWindow}>หน้าต่าง</button>
                             <button type="button" className="taxi-button" aria-label={`หยุดชั่วคราว ปุ่ม Shift P ตอนนี้${paused ? 'หยุดอยู่' : 'เล่นอยู่'}`} onClick={togglePause}>หยุดชั่วคราว</button>
                             <button type="button" className="taxi-button" aria-label="ปิดเมนู ปุ่ม Escape" onClick={closeMenu}>ปิดเมนู</button>
                         </div>
                     </div>
-                    <ul className="taxi-keys">
-                        <li>R ไฟเลี้ยวซ้าย L ไฟเลี้ยวขวา</li>
-                        <li>ลูกศรขึ้นคันเร่ง ลูกศรลงเบรก ลูกศรซ้ายและขวาเลี้ยว</li>
-                        <li>N เปิดแอปหาผู้โดยสาร I กระเป๋า S อ่านสถานะรถ F อ่านน้ำมันและระยะที่วิ่งได้ G จีพีเอส Y ภารกิจ Shift A ความสำเร็จ A ออโตไพลอต T รายงานเวลา</li>
-                        <li>M เปิดปิดมิเตอร์ V เปิดปิดแอร์ X เพิ่มแอร์ Z ลดแอร์ W เปิดปิดหน้าต่าง</li>
-                        <li>Shift T ใส่หรือถอดกุญแจ Enter สตาร์ทเครื่อง Shift M ตั้งค่าโดยสาร Shift P หยุดชั่วคราว</li>
-                        <li>Enter เปิดแอปหาผู้โดยสาร Escape ปิดเมนู Space แตรตอนขับ S อ่านสถานะรถ</li>
-                    </ul>
+
                 </Group>
             )}
 
