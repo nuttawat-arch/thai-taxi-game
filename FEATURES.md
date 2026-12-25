@@ -65,6 +65,8 @@
 | S | Status |
 | Space | Horn |
 | Shift T | Insert or remove the key; stop the engine before removing it |
+| Shift Q | Five-seat taxi only: toggle the driver-side window (W also works) |
+| Shift E | Bus only: lock or unlock doors (D also works) |
 | B | Handbrake |
 | Shift B | Seatbelt |
 | D | Lock or unlock doors |
