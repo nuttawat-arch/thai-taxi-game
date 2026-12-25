@@ -18,10 +18,11 @@ export const SPOTS: Record<Spot, { x: number; y: number; z: number; label: strin
     'outside-right': { x: 2.2, y: 0.2, z: 0.6, label: 'นอกรถฝั่งขวา' },
 };
 
-/** เบาะที่ผู้โดยสารจะนั่ง ไล่จากข้างคนขับไปหลังซ้าย หลังกลาง หลังขวา แล้วต่อแถวถัดไปด้านหลัง */
+/** เบาะที่ผู้โดยสารจะนั่ง ไล่จากหลังซ้ายไปข้างคนขับ หลังกลาง หลังขวา แล้วต่อแถวถัดไปด้านหลัง */
 export function seatFor(index: number, seats = 4): { spot: Spot; x: number; y: number; z: number; label: string } {
-    const n = Math.max(1, index);
-    if (n === 0) return { spot: 'front-left', ...SPOTS['front-left'] };
+    const slot = Math.max(0, Math.trunc(index));
+    if (slot === 1 && seats > 1) return { spot: 'front-left', ...SPOTS['front-left'] };
+    const n = Math.max(1, slot);
     // แถวหลังมีสามที่นั่งต่อแถว แถวแรกห่าง 1 เมตร แถวถัดไปถอยหลังเพิ่มแถวละ 0.9 เมตร
     const row = Math.floor((n - 1) / 3);
     const col = (n - 1) % 3;
