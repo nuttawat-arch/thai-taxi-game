@@ -1285,9 +1285,7 @@ export function numberKey() {
     const c = ensure();
     if (!c || !master) return;
     if (playSample(c, master, 'ui-key-number', 0.8)) return;
-    if (hasFile('ui-key-number')) return;
-    if (typeof document !== 'undefined') document.documentElement.dataset.lastSound = 'ui-key-number:synth';
-    blip(1200, 0.04, 'square', 0.05);
+    // Never substitute a synthesised tone for a missing recording.
 }
 
 /** เสียงยืนยันและเสียงยกเลิก เตรียมไว้ให้ช่องที่ใช้ภายหลัง */
