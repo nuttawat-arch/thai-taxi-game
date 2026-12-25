@@ -1,30 +1,60 @@
-# Thai Taxi Game
+# ขับรถส่งผู้โดยสาร (Thai Taxi Game)
 
-A voice-first taxi driving game: you drive by sound. Positional audio tells you
-where the passenger, the door, the seat and the traffic are, so the game is
-playable without looking at the screen.
+เกมเสียงขับรถส่งผู้โดยสารในกรุงเทพฯ เล่นด้วยคีย์บอร์ดทั้งหมด ออกแบบให้ผู้เล่นที่มองไม่เห็นเล่นได้
 
-Open source. Anyone with the link can play.
+## รันในเครื่อง
 
-## Contributing / ร่วมพัฒนา
+ต้องมี Node.js 18 ขึ้นไป
 
-Contributions are welcome. Fork the repository, make a branch, change what you
-want, then open a pull request against `main` and say what it fixes. Small,
-focused pull requests are easiest to review.
+```
+npm install
+npm run dev
+```
 
-ยินดีรับผู้ร่วมพัฒนาครับ วิธีส่งงานคือ fork โปรเจกต์ แยก branch ของตัวเอง แก้ตามที่ต้องการ
-แล้วเปิด pull request เข้ามาที่ `main` พร้อมบอกว่าแก้อะไรให้สั้นๆ ก็พอ
+แล้วเปิดลิงก์ที่เครื่องบอก (ปกติคือ http://localhost:5173)
 
-## Status
+## สร้างไฟล์สำหรับเว็บ (static)
 
-The site is being set up. `index.html` currently serves a hosting self-check;
-the game source will replace it.
+```
+npm run build
+```
 
-## Layout
+ไฟล์ทั้งหมดจะอยู่ใน `dist/` ซึ่งเป็นไฟล์นิ่ง เอาไปวางบน GitHub Pages ได้เลย
+ทุกพาธใน `dist/index.html` เป็นแบบสัมพันธ์ (`./assets/...`) จึงใช้ได้ใต้ `/thai-taxi-game/`
+โดยไม่ต้องแก้อะไร
 
-- `index.html` — entry point served by GitHub Pages
-- `engine/` — reusable parts: audio graph and positional mixing, input, loop
-- `game/` — the game itself: fares, missions, meter, story
+ตรวจก่อนอัปโหลดได้ด้วย
 
-GitHub Pages serves this repository from the `main` branch root, so all asset
-paths must be relative (`assets/audio/x.mp3`, not `/assets/audio/x.mp3`).
+```
+npm run check     # ตรวจโครงสร้างโค้ด (ตัวแปรที่ใช้ไม่ประกาศ, ประกาศซ้ำ, บล็อกซ้ำ)
+npm run preview   # เปิดไฟล์ที่สร้างแล้วในเครื่อง
+```
+
+## โครงสร้าง
+
+```
+index.html          หน้าจุดเริ่มต้น
+src/main.tsx        จุดเริ่มต้นโปรแกรม
+src/App.tsx         หน้าจอและตรรกะหลักของเกม
+src/engine/         แกนกลางที่ใช้ซ้ำได้: เสียง การจัดตำแหน่งเสียง คำพูด เมนู ที่เก็บเซฟ บัญชีคลาวด์ ตัวรายงานข้อผิดพลาด
+src/game/           เนื้อหาและกติกาของเกมนี้: รถ ผู้โดยสาร ภารกิจ ค่าโดยสาร แผนที่ บรรยากาศ
+src/engine/audio/   ไฟล์เสียงจริงทั้งหมด
+scripts/            สคริปต์สร้างรายการเสียง และสคริปต์ตรวจโค้ด
+docs/DESIGN.md      สรุปการออกแบบแต่ละระบบ
+```
+
+## บัญชีและเซฟ
+
+เกมใช้ Firebase (Authentication + Firestore) เก็บเซฟของผู้เล่นแต่ละคน
+อีเมลและรหัสผ่านใช้เข้าสู่ระบบ ชื่อเล่นเป็นชื่อที่เกมเรียก
+เซฟเก็บที่ `saves/{uid}` และอ่านได้เฉพาะเจ้าของบัญชี
+
+## สิทธิ์การใช้งาน
+
+ดูไฟล์ `LICENSE`
+
+## ไฟล์ในที่เก็บนี้
+
+- `index.html` และ `assets/` คือเกมที่สร้างแล้ว พร้อมให้ GitHub Pages เสิร์ฟจากรากที่เก็บได้ทันที
+- `src/`, `scripts/`, `package.json`, `vite.config.ts` คือโค้ดต้นทาง ใช้เมื่อต้องการแก้แล้วสร้างใหม่
+- ถ้าแก้โค้ด ให้รัน `npm run build` แล้วคัดลอก `dist/index.html` มาทับ `index.html` และคัดลอก `dist/assets` มาทับ `assets/`

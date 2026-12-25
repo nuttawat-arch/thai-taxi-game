@@ -1,0 +1,305 @@
+{
+ "pack": "extras and lock alternatives",
+ "checked_on": "2026-12-25",
+ "format": "OGG Vorbis mono 44100 Hz, peak about -3 dBFS",
+ "slots": [
+  {
+   "slot": "eat-food",
+   "thai_label": "กินข้าว",
+   "file": "/downloads/eat-food.ogg",
+   "duration_s": 2.875,
+   "bytes": 27684,
+   "peak_dbfs": -2.8,
+   "mean_dbfs": -28.0,
+   "suggested_gain_db": 8.0,
+   "source_summary": "SoundDino 31577 + SoundDino 46438",
+   "sources": [
+    {
+     "system": "SoundDino",
+     "title": "Clinking dishes",
+     "page": "https://sounddino.com/en/effects/tableware/",
+     "file": "https://sounddino.com/mp3/32/clinking-dishes.mp3",
+     "author": "SoundDino library",
+     "licence": "SoundDino Free License",
+     "licence_url": "https://sounddino.com/",
+     "checked": "2026-12-25"
+    },
+    {
+     "system": "SoundDino",
+     "title": "Bite with chew",
+     "page": "https://sounddino.com/en/effects/bite/",
+     "file": "https://sounddino.com/mp3/47/bite-with-chew.mp3",
+     "author": "SoundDino library",
+     "licence": "SoundDino Free License",
+     "licence_url": "https://sounddino.com/",
+     "checked": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "slot": "drink-coffee",
+   "thai_label": "ดื่มกาแฟ",
+   "file": "/downloads/drink-coffee.ogg",
+   "duration_s": 2.0,
+   "bytes": 19760,
+   "peak_dbfs": -3.1,
+   "mean_dbfs": -28.5,
+   "suggested_gain_db": 8.5,
+   "source_summary": "SoundDino 18939 + Pixabay 44637",
+   "sources": [
+    {
+     "system": "SoundDino",
+     "title": "Sound: took a sip of a drink",
+     "page": "https://sounddino.com/en/effects/drinking-people/",
+     "file": "https://sounddino.com/mp3/19/sound-took-a-sip-of-a-drink.mp3",
+     "author": "SoundDino library",
+     "licence": "SoundDino Free License",
+     "licence_url": "https://sounddino.com/",
+     "checked": "2026-12-25"
+    },
+    {
+     "system": "Pixabay",
+     "title": "coffee_serve01",
+     "page": "https://pixabay.com/sound-effects/household-coffee-serve01-44637/",
+     "file": "https://cdn.pixabay.com/audio/2022/03/10/audio_e36dbc1e9d.mp3",
+     "author": "freesound_community",
+     "licence": "Pixabay Content License",
+     "licence_url": "https://pixabay.com/service/license-summary/",
+     "checked": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "slot": "amb-street",
+   "thai_label": "บรรยากาศถนน/ซอย",
+   "file": "/downloads/amb-street.ogg",
+   "duration_s": 41.0,
+   "bytes": 289551,
+   "peak_dbfs": -3.1,
+   "mean_dbfs": -20.6,
+   "suggested_gain_db": -5.4,
+   "source_summary": "Pixabay 74676",
+   "sources": [
+    {
+     "system": "Pixabay",
+     "title": "Street scene in Bangkok",
+     "page": "https://pixabay.com/sound-effects/city-street-scene-in-bangkok-74676/",
+     "file": "https://cdn.pixabay.com/audio/2022/03/15/audio_e436475a50.mp3",
+     "author": "freesound_community",
+     "licence": "Pixabay Content License",
+     "licence_url": "https://pixabay.com/service/license-summary/",
+     "checked": "2026-12-25"
+    }
+   ],
+   "loop": true
+  },
+  {
+   "slot": "amb-rest",
+   "thai_label": "ที่พัก/ห้องรอ",
+   "file": "/downloads/amb-rest.ogg",
+   "duration_s": 41.0,
+   "bytes": 295019,
+   "peak_dbfs": -3.1,
+   "mean_dbfs": -23.0,
+   "suggested_gain_db": -3.0,
+   "source_summary": "Pixabay 57851",
+   "sources": [
+    {
+     "system": "Pixabay",
+     "title": "Airport waiting room",
+     "page": "https://pixabay.com/sound-effects/city-airport-waiting-room-57851/",
+     "file": "https://cdn.pixabay.com/audio/2022/03/13/audio_2f416bf728.mp3",
+     "author": "freesound_community",
+     "licence": "Pixabay Content License",
+     "licence_url": "https://pixabay.com/service/license-summary/",
+     "checked": "2026-12-25"
+    }
+   ],
+   "loop": true
+  },
+  {
+   "slot": "ui-confirm",
+   "thai_label": "ยืนยัน",
+   "file": "/downloads/ui-confirm.ogg",
+   "duration_s": 0.626,
+   "bytes": 6522,
+   "peak_dbfs": -2.7,
+   "mean_dbfs": -11.0,
+   "suggested_gain_db": -9.0,
+   "source_summary": "Pixabay 513565",
+   "sources": [
+    {
+     "system": "Pixabay",
+     "title": "UI Success Chime",
+     "page": "https://pixabay.com/sound-effects/technology-ui-success-chime-513565/",
+     "file": "https://cdn.pixabay.com/audio/2026/04/09/audio_aea4fb169a.mp3",
+     "author": "SoundShelfStudio",
+     "licence": "Pixabay Content License",
+     "licence_url": "https://pixabay.com/service/license-summary/",
+     "checked": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "slot": "ui-cancel",
+   "thai_label": "ยกเลิก",
+   "file": "/downloads/ui-cancel.ogg",
+   "duration_s": 0.833,
+   "bytes": 5862,
+   "peak_dbfs": -2.9,
+   "mean_dbfs": -10.6,
+   "suggested_gain_db": -9.4,
+   "source_summary": "Pixabay 522217",
+   "sources": [
+    {
+     "system": "Pixabay",
+     "title": "UI Swipe Cancel",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-ui-swipe-cancel-522217/",
+     "file": "https://cdn.pixabay.com/audio/2026/05/07/audio_1c223e26ed.mp3",
+     "author": "SoundShelfStudio",
+     "licence": "Pixabay Content License",
+     "licence_url": "https://pixabay.com/service/license-summary/",
+     "checked": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "slot": "lock-clunk",
+   "thai_label": "ล็อกรถ เสียงคลิกเบา",
+   "file": "/downloads/lock-clunk.ogg",
+   "duration_s": 0.85,
+   "bytes": 12915,
+   "peak_dbfs": -3.6,
+   "mean_dbfs": -21.6,
+   "suggested_gain_db": 1.6,
+   "source_summary": "SoundDino 47577",
+   "sources": [
+    {
+     "system": "SoundDino",
+     "title": "Lock in interior door",
+     "page": "https://sounddino.com/en/effects/door-lock/",
+     "file": "https://sounddino.com/mp3/48/lock-in-interior-door.mp3",
+     "author": "SoundDino library",
+     "licence": "SoundDino Free License",
+     "licence_url": "https://sounddino.com/",
+     "checked": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "slot": "lock-beep",
+   "thai_label": "ล็อกรถ เสียงบี๊บ",
+   "file": "/downloads/lock-beep.ogg",
+   "duration_s": 0.7,
+   "bytes": 9702,
+   "peak_dbfs": -2.9,
+   "mean_dbfs": -20.8,
+   "suggested_gain_db": 0.8,
+   "source_summary": "Pixabay 100528",
+   "sources": [
+    {
+     "system": "Pixabay",
+     "title": "Car locking",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-car-locking-100528/",
+     "file": "https://cdn.pixabay.com/audio/2022/03/24/audio_15f0f11db6.mp3",
+     "author": "freesound_community",
+     "licence": "Pixabay Content License",
+     "licence_url": "https://pixabay.com/service/license-summary/",
+     "checked": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "slot": "lock-heavy",
+   "thai_label": "ล็อกรถ เสียงหนัก",
+   "file": "/downloads/lock-heavy.ogg",
+   "duration_s": 0.45,
+   "bytes": 7667,
+   "peak_dbfs": -3.5,
+   "mean_dbfs": -25.5,
+   "suggested_gain_db": 5.5,
+   "source_summary": "Pixabay 6854",
+   "sources": [
+    {
+     "system": "Pixabay",
+     "title": "Locking Door",
+     "page": "https://pixabay.com/sound-effects/household-locking-door-6854/",
+     "file": "https://cdn.pixabay.com/audio/2021/08/09/audio_c2bd42ec1e.mp3",
+     "author": "freesound_community",
+     "licence": "Pixabay Content License",
+     "licence_url": "https://pixabay.com/service/license-summary/",
+     "checked": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "slot": "unlock-clunk",
+   "thai_label": "ปลดล็อก เสียงคลิกเบา",
+   "file": "/downloads/unlock-clunk.ogg",
+   "duration_s": 0.4,
+   "bytes": 8061,
+   "peak_dbfs": -3.1,
+   "mean_dbfs": -26.7,
+   "suggested_gain_db": 6.7,
+   "source_summary": "SoundDino 29660",
+   "sources": [
+    {
+     "system": "SoundDino",
+     "title": "Door lock sound (opened)",
+     "page": "https://sounddino.com/en/effects/door-lock/",
+     "file": "https://sounddino.com/mp3/30/door-lock-sound-opened.mp3",
+     "author": "SoundDino library",
+     "licence": "SoundDino Free License",
+     "licence_url": "https://sounddino.com/",
+     "checked": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "slot": "unlock-beep",
+   "thai_label": "ปลดล็อก เสียงบี๊บ",
+   "file": "/downloads/unlock-beep.ogg",
+   "duration_s": 0.39,
+   "bytes": 6713,
+   "peak_dbfs": -2.9,
+   "mean_dbfs": -16.5,
+   "suggested_gain_db": -3.5,
+   "source_summary": "Pixabay 327691",
+   "sources": [
+    {
+     "system": "Pixabay",
+     "title": "Old Maruti Car Unlock Sound – Keyless Entry Beep",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-old-maruti-car-unlock-sound-keyless-entry-beep-327691/",
+     "file": "https://cdn.pixabay.com/audio/2025/04/15/audio_31eaa0847a.mp3",
+     "author": "arunangshubanerjee",
+     "licence": "Pixabay Content License",
+     "licence_url": "https://pixabay.com/service/license-summary/",
+     "checked": "2026-12-25"
+    }
+   ]
+  },
+  {
+   "slot": "unlock-heavy",
+   "thai_label": "ปลดล็อก เสียงหนัก",
+   "file": "/downloads/unlock-heavy.ogg",
+   "duration_s": 0.63,
+   "bytes": 10846,
+   "peak_dbfs": -3.1,
+   "mean_dbfs": -25.4,
+   "suggested_gain_db": 5.4,
+   "source_summary": "Pixabay 546882",
+   "sources": [
+    {
+     "system": "Pixabay",
+     "title": "Locking and Unlocking Door with Key",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-locking-and-unlocking-door-with-key-546882/",
+     "file": "https://cdn.pixabay.com/audio/2026/06/04/audio_ab332d73fd.mp3",
+     "author": "STRACHszydło",
+     "licence": "Pixabay Content License",
+     "licence_url": "https://pixabay.com/service/license-summary/",
+     "checked": "2026-12-25"
+    }
+   ]
+  }
+ ]
+}

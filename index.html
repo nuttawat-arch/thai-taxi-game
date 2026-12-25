@@ -1,51 +1,14 @@
 <!doctype html>
 <html lang="th">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thai Taxi Game — กำลังติดตั้ง</title>
-<style>
-  :root { color-scheme: dark; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center;
-         background: #12141a; color: #e8e8ea;
-         font: 16px/1.7 "Noto Sans Thai", system-ui, sans-serif; }
-  main { max-width: 34rem; padding: 2rem; }
-  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
-  p  { margin: .75rem 0; color: #b9bcc4; }
-  code { background: #1e2129; padding: .15rem .4rem; border-radius: .3rem; font-size: .9em; }
-  #status { margin-top: 1.5rem; padding: 1rem; border-radius: .6rem; background: #1a1d24; }
-  .ok { color: #6ee7a8; } .bad { color: #ff8a8a; }
-</style>
-</head>
-<body>
-<main>
-  <h1>Thai Taxi Game</h1>
-  <p>หน้านี้เป็นหน้าทดสอบการโฮสต์ ตัวเกมจะมาแทนที่ในขั้นถัดไป</p>
-  <p>This page is a hosting check. The game itself will replace it.</p>
-  <div id="status">
-    <div>origin: <code id="origin"></code></div>
-    <div>localStorage: <span id="ls" class="bad">checking…</span></div>
-  </div>
-</main>
-<script>
-  const origin = location.origin;
-  document.getElementById('origin').textContent = origin;
-  const el = document.getElementById('ls');
-  try {
-    const key = 'selftest';
-    const value = String(Date.now());
-    localStorage.setItem(key, value);
-    const read = localStorage.getItem(key);
-    localStorage.removeItem(key);
-    if (read === value) {
-      el.textContent = 'works — a save here survives a reload';
-      el.className = 'ok';
-    } else {
-      el.textContent = 'read back a different value';
-    }
-  } catch (err) {
-    el.textContent = 'blocked: ' + err.name;
-  }
-</script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ขับรถส่งผู้โดยสาร</title>
+    <meta name="description" content="เกมขับรถส่งผู้โดยสารในกรุงเทพ เล่นด้วยคีย์บอร์ดและเสียง" />
+    <script type="module" crossorigin src="./assets/index-CJTOu02S.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dp9BJCDR.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>

@@ -1,0 +1,152 @@
+/* หน้าตาของเกม ใช้ชื่อคลาสขึ้นต้นด้วย taxi- ทั้งหมด เพื่อไม่ชนกับชุดเครื่องมือ */
+.taxi-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.taxi-app {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.03);
+}
+
+.taxi-app:focus {
+    outline: 3px solid #1a56db;
+    outline-offset: 2px;
+}
+
+.taxi-status {
+    margin: 0;
+}
+
+.taxi-menu {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.taxi-menu-title {
+    margin: 0 0 6px;
+    font-size: 1rem;
+}
+
+.taxi-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.taxi-row {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    /* ให้เห็นชัดว่าแตะได้ ทั้งบนจอสัมผัสและด้วยเมาส์ */
+    background: #f7f8fa;
+    border: 1px solid #d5dae1;
+    margin: 2px 0;
+    min-height: 44px;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+button.taxi-row:focus {
+    outline: 3px solid #1a56db;
+    outline-offset: 1px;
+    background: rgba(26, 86, 219, 0.1);
+}
+
+.taxi-row-plain {
+    margin: 0;
+}
+
+.taxi-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.taxi-button {
+    font: inherit;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    background: #ffffff;
+    color: inherit;
+}
+
+.taxi-button:focus {
+    outline: 3px solid #1a56db;
+    outline-offset: 2px;
+}
+
+.taxi-keys {
+    margin: 8px 0 0;
+    padding-left: 1.3em;
+}
+
+.taxi-log {
+    margin: 0;
+    padding-left: 1.6em;
+    max-height: 280px;
+    overflow: auto;
+}
+
+.taxi-pad {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.taxi-pad .taxi-button {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+.taxi-field {
+    display: block;
+    margin: 12px 0 4px;
+}
+
+.taxi-input {
+    font: inherit;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    max-width: 260px;
+    width: 100%;
+}
+
+/* เมนูเป็นหน้าต่างลอยทับหน้าจอขับ ไม่ใช่เนื้อหาในหน้า */
+.taxi-app {
+    position: relative;
+    min-height: 220px;
+}
+
+.taxi-menu {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    margin: 0;
+    padding: 12px;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    overflow: auto;
+    max-height: 100%;
+}
