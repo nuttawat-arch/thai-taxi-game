@@ -16,7 +16,7 @@ Two libraries supplied them:
 
 - Source: https://pixabay.com/sound-effects/
 - Licence: Pixabay Content License, free for commercial use, no attribution required. We credit them here anyway.
-- Used for: the remaining ambience beds (street, rest, traffic, night, morning, day, evening, beach, birds, water, rain, airport, airport announcement, airport food, cafe, cafe counter, cafe point of sale), aircraft flyover, the UI set (move, select, open, close, error, confirm, cancel, purchase, key number), level up, new job, mission unlock, achievement, coffee machine, drink and eat sounds, seat compression, footsteps, the air-conditioning loop, the window up and down sounds, and the crash sound.
+- Used for: the remaining ambience beds (street, rest, traffic, night, morning, day, evening, beach, birds, water, rain, airport, airport announcement, airport food, cafe, cafe counter, cafe point of sale), aircraft flyover, the UI set (move, select, open, close, error, confirm, cancel, purchase), level up, new job, mission unlock, achievement, coffee machine, drink and eat sounds, seat compression, footsteps, the air-conditioning loop, the window up and down sounds, and the crash sound.
 
 ### Recordings supplied by the player
 
@@ -61,4 +61,4 @@ The game credits OpenStreetMap in its own text.
 - `ui-select`: freesound_community — https://pixabay.com/sound-effects/film-special-effects-menu-selection-102220/ (Pixabay Content License).
 - `unlock-beep`: arunangshubanerjee — https://pixabay.com/sound-effects/film-special-effects-old-maruti-car-unlock-sound-keyless-entry-beep-327691/ (Pixabay Content License).
 
-The `ui-key-number` slot is currently unmapped; the screen-reader announcement is unchanged.
+- `ui-key-number`: Foxfire-, “Keyboard - Press down” — https://freesound.org/people/Foxfire-/sounds/570754/ (CC0 1.0). Uses the site's MP3 preview of a single recorded Cherry MX Brown key press. Screen-reader announcements are unchanged.
