@@ -54,8 +54,8 @@ lock-beep,lock-beep.ogg,,,Pixabay: Car locking,Pixabay 100528,,freesound_communi
 lock-clunk,lock-clunk.ogg,,,SoundDino: Lock in interior door,SoundDino 47577,,SoundDino library,SoundDino Free License,1.6,0.85,sound-manifest-4-53126b01.json
 lock-heavy,lock-heavy.ogg,,,Pixabay: Locking Door,Pixabay 6854,,freesound_community,Pixabay Content License,5.5,0.45,sound-manifest-4-53126b01.json
 reverse-beep,reverse-beep.ogg,,,Pixabay,Truck Reverse Beeper,https://pixabay.com/sound-effects/film-special-effects-truck-reverse-beeper-88017/,freesound_community,Pixabay Content License,-11.2,1.28,sound-manifest-2-642afe98.json
-seat-sit,seat-sit.ogg,,,Pixabay,021753_Old car seat creaking,https://pixabay.com/sound-effects/film-special-effects-021753-old-car-seat-creaking-69428/,freesound_community,Pixabay Content License,-2.4,1.092,sound-manifest-5-63eac052.json
-step-approach,step-approach.ogg,,,Pixabay,walking on sidewalk,https://pixabay.com/sound-effects/film-special-effects-walking-on-sidewalk-432109/,flutie8211,Pixabay Content License,8.4,2.0,sound-manifest-5-63eac052.json
+seat-sit,seat-sit.mp3,,,Pixabay,021753_Old car seat creaking,https://pixabay.com/sound-effects/film-special-effects-021753-old-car-seat-creaking-69428/,freesound_community,Pixabay Content License,-2.4,,sound-manifest-5-63eac052.json
+step-approach,step-approach.mp3,,,Pixabay,walking on sidewalk,https://pixabay.com/sound-effects/film-special-effects-walking-on-sidewalk-432109/,flutie8211,Pixabay Content License,8.4,,sound-manifest-5-63eac052.json
 ui-cancel,ui-cancel.ogg,,,Pixabay: UI Swipe Cancel,Pixabay 522217,,SoundShelfStudio,Pixabay Content License,-9.4,0.833,sound-manifest-4-53126b01.json
 ui-close,ui-close.ogg,,,,UI Back Button Sound Effect - Soft Menu Navigation Click,https://pixabay.com/sound-effects/film-special-effects-ui-back-button-sound-effect-soft-menu-navigation-click-644308/,TommasoMotteran,Pixabay Content License,,0.261,sound-manifest-5cf7c375.json
 ui-confirm,ui-confirm.ogg,,,Pixabay: UI Success Chime,Pixabay 513565,,SoundShelfStudio,Pixabay Content License,-9.0,0.626,sound-manifest-4-53126b01.json
