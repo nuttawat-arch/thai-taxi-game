@@ -72,3 +72,6 @@ welding,welding.ogg,,,SoundDino,welding short repetitive,https://sounddino.com/e
 window-down,window-down.ogg,,,SoundDino,Electronic car windows: down-up (2 times),https://sounddino.com/en/effects/window/,SoundDino library,SoundDino Free License,-0.4,1.45,sound-manifest-5-63eac052.json
 window-up,window-up.ogg,,,SoundDino,Electronic car windows: down-up (2 times),https://sounddino.com/en/effects/window/,SoundDino library,SoundDino Free License,-1.6,1.8,sound-manifest-5-63eac052.json
 ui-key-number,ui-key-number.mp3,,,Freesound,Keyboard - Press down,https://freesound.org/people/Foxfire-/sounds/570754/,Foxfire-,CC0 1.0,,0.359,
+starter-failed,starter-failed.mp3,,,Freesound,Car not starting.wav,https://freesound.org/people/Ika.Komura/sounds/520773/,Ika.Komura,CC0 1.0,,,
+ignition-key-in,ignition-key-in.mp3,,,Freesound,keys_inserted_into_ignition.wav,https://freesound.org/people/joedeshon/sounds/117039/,joedeshon,CC BY 4.0,,,
+ignition-key-out,ignition-key-out.mp3,,,Freesound,keys_pulled_from_ignition.wav,https://freesound.org/people/joedeshon/sounds/117040/,joedeshon,CC BY 4.0,,,
