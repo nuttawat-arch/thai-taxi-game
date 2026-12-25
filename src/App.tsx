@@ -3,7 +3,7 @@ import { Closing, FileCard, Group, Header, useLocalState } from './host';
 import { Drive } from './game/drive';
 import { BY_ID, NODES, applyOsmGraph, bearing, nearestCoffee, nodeName, pickTarget, randomNode, route, routeMeters } from './game/world';
 import { CARS, Profile, REGULAR_AFTER, afterRide, afterTrip, carOf, groupMultiplier, isNight, maxSpeed, needsNote, newProfile, pickRiders, regularOf, thaiClock, trustLine, withReview, withTrust } from './game/profile';
-import { UPGRADES, acPower, fuelPerKm, levelOf, seatBonus, smoothBonus, upgradeLine } from './game/upgrades';
+import { UPGRADES, acPower, fuelPerKm, levelOf, newUpgrades, seatBonus, smoothBonus, upgradeLine } from './game/upgrades';
 import { soundSourceReport } from './engine/samples';
 import { noteAction } from './engine/errors';
 import { POLL_INTERVAL_MS, checkAdmin, listBroadcasts, sendBroadcast } from './engine/broadcast';
@@ -139,6 +139,12 @@ function coffeePriceOf(
     const drink = COFFEE_DRINKS.find((item) => item.id === order.drink);
     const addon = COFFEE_ADDONS.find((item) => item.id === order.addon);
     return (drink ? drink.price : 45) + (addon ? addon.price : 0);
+}
+
+function tradeQuote(profile: Profile, price: number) {
+    const installed = UPGRADES.reduce((total, item) => total + item.levels.slice(0, levelOf(profile.upgrades, item.id)).reduce((sum, level) => sum + level.price, 0), 0);
+    const credit = Math.min(price, Math.floor(carOf(profile).price * 0.5 + installed * 0.5));
+    return { credit, due: price - credit };
 }
 
 function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Trip | null, drive: any, lastBill: any = null, queuedBusy = false, pending: Job | null = null, qty: { id: string; count: number } | null = null, coffee: { step: 'coin' | 'drink' | 'sweet' | 'addon' | 'confirm'; drink: string; sweet: number; addon: string; paid: boolean } = { step: 'drink', drink: '', sweet: 2, addon: '', paid: false }, coinShop: (node: string) => boolean = () => false, missions: any[] = [], admin = false): MenuData | null {
@@ -354,10 +360,11 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
         const owned = profile.owned && profile.owned.length ? profile.owned : ['wave'];
         const rows: MenuRow[] = CARS.map((car, index) => {
             const have = owned.indexOf(car.id) >= 0;
+            const quote = tradeQuote(profile, car.price);
             return {
                 text: `${thaiNumber(index + 1)} ${car.name} ${have ? 'มีอยู่แล้ว' : `ราคา ${thaiBaht(car.price)}`}`,
                 key: car.id,
-                detail: `${car.blurb} รับผู้โดยสารได้ ${thaiNumber(car.seats)} คน ความเร็วสูงสุด ${thaiSpeed(car.maxSpeed)} กิโลเมตรต่อชั่วโมง ความสบาย ${thaiNumber(car.comfort)} ระดับ เงินในกระเป๋า ${thaiBaht(profile.money)}${have ? ' คันนี้อยู่ในมือคุณแล้ว สลับไปขับได้ที่เมนูสลับคันรถ' : ` ต้องถึงระดับ ${thaiNumber(car.level)} ถึงจะซื้อได้${profile.level < car.level ? ' รถคันนี้ยังล็อกอยู่' : ''}`}`,
+                detail: `${car.blurb} รับผู้โดยสารได้ ${thaiNumber(car.seats)} คน ความเร็วสูงสุด ${thaiSpeed(car.maxSpeed)} กิโลเมตรต่อชั่วโมง ความสบาย ${thaiNumber(car.comfort)} ระดับ เงินในกระเป๋า ${thaiBaht(profile.money)}${have ? ' คันนี้อยู่ในมือคุณแล้ว สลับไปขับได้ที่เมนูสลับคันรถ' : ` ต้องถึงระดับ ${thaiNumber(car.level)} ถึงจะซื้อได้${profile.level < car.level ? ' รถคันนี้ยังล็อกอยู่' : ''} เทิร์นรถคันปัจจุบันได้เครดิต ${thaiBaht(quote.credit)} จ่ายสุทธิ ${thaiBaht(quote.due)} รถเดิมและของแต่งจะถูกแลก`}`,
             };
         });
         rows.push({ text: `${thaiNumber(rows.length + 1)} ออกจากโชว์รูม`, detail: 'กด Enter หรือ Escape เพื่อออก' });
@@ -1338,12 +1345,14 @@ export function App() {
             voice.say(`ยังซื้อ ${car.name} ไม่ได้ ต้องทำเที่ยวและภารกิจเพื่อขึ้นถึงระดับ ${thaiNumber(car.level)} ก่อน`, true);
             return;
         }
-        if (current.money < car.price) {
-            voice.say(`เงินไม่พอ ${car.name} ราคา ${thaiBaht(car.price)} มีอยู่ ${thaiBaht(current.money)}`, true);
+        if (tripRef.current || jobRef.current) { voice.say('จบงานปัจจุบันก่อนเทิร์นรถ', true); return; }
+        const quote = tradeQuote(current, car.price);
+        if (current.money < quote.due) {
+            voice.say(`เงินไม่พอ ${car.name} หลังหักเครดิตเหลือ ${thaiBaht(quote.due)} มีอยู่ ${thaiBaht(current.money)}`, true);
             return;
         }
-        const owned = (current.owned || ['wave']).indexOf(id) >= 0 ? (current.owned || ['wave']) : (current.owned || ['wave']).concat([id]);
-        const next: Profile = { ...current, money: current.money - car.price, carId: id, owned, upgrades: { ...current.upgrades } };
+        const next: Profile = { ...current, money: current.money - quote.due, carId: id, owned: [id], upgrades: newUpgrades(), ignition: 'off', ac: 0, windowOpen: false, seatbelt: false, doorsLocked: true, handbrake: true, gear: 'D' };
+        audio.engineOff();
         commit(next);
         try {
             audio.purchase();
@@ -1352,7 +1361,7 @@ export function App() {
             // ไม่มีเสียงก็ไม่เป็นไร
         }
         audio.garage();
-        voice.say(`ซื้อ ${car.name} แล้ว ${car.blurb} เหลือเงิน ${thaiBaht(next.money)}`, true);
+        voice.say(`เทิร์นเป็น ${car.name} แล้ว เครดิต ${thaiBaht(quote.credit)} จ่ายสุทธิ ${thaiBaht(quote.due)} ${car.blurb} เหลือเงิน ${thaiBaht(next.money)}`, true);
         setUi((n) => n + 1);
     };
 
