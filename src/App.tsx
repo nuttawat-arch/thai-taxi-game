@@ -375,7 +375,7 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
         return { title: 'คู่มือเกมและปุ่มช่วยเหลือ', rows: [
             { text: 'เริ่มขับและรับงาน', detail: 'Shift T ใส่หรือถอดกุญแจ E ค้างเพื่อสตาร์ท E อีกครั้งเพื่อดับ N เปิดแอปรับงาน เลือกออนดิวตี้ แล้วกด Enter รับงาน หากต้องให้ผู้โดยสารลงก่อนถึง ให้จอดรถแล้วเลือกรายการในแอป' },
             { text: 'บังคับรถ', detail: 'ลูกศรขึ้นและลงเร่งและเบรก ลูกศรซ้ายและขวาเลี้ยว R ไฟเลี้ยวซ้าย L ไฟเลี้ยวขวา Space แตร B เบรกมือ Page Up และ Page Down เปลี่ยนเกียร์' },
-            { text: 'อ่านสถานะและหาเส้นทาง', detail: 'S สถานะรถ F น้ำมัน T เวลา G จีพีเอส I กระเป๋า Y ภารกิจ Shift A ความสำเร็จ A ออโตไพลอต' },
+            { text: 'อ่านสถานะและหาเส้นทาง', detail: 'S สถานะรถ C ตำแหน่งและเส้นทาง F น้ำมัน T เวลา G จีพีเอส I กระเป๋า Y ภารกิจ Shift A ความสำเร็จ A ออโตไพลอต' },
             { text: 'ตั้งค่ารถและค่าโดยสาร', detail: carOf(profile).noDoors ? 'M มิเตอร์ Shift M ตั้งค่าโดยสาร มอเตอร์ไซค์ไม่มีประตู เข็มขัด แอร์ หรือกระจก' : 'M มิเตอร์ Shift M ตั้งค่าโดยสาร D ประตู Shift B เข็มขัด V แอร์ X เพิ่มแอร์ Z ลดแอร์ W กระจก' + (profile.carId === 'taxi5' ? ' Shift Q กระจกคนขับ' : profile.carId === 'ofbus' ? ' Shift E ล็อกหรือปลดล็อกประตู' : '') },
             { text: 'เมนูและเสียง', detail: 'ลูกศรขึ้นลงเลือก Enter ยืนยัน Escape ปิดเมนู H เปิดคู่มือ Shift P หยุดชั่วคราว Home และ End ปรับระดับเสียง' },
         ] };
@@ -1073,11 +1073,32 @@ export function App() {
         voice.say(`น้ำมันเหลือ ${thaiNumber(left)} เปอร์เซ็นต์ วิ่งได้อีกประมาณ ${thaiNumber(range)} กิโลเมตร${warn}`, true);
     };
 
+    const readLocation = () => {
+        const drive = driveRef.current;
+        const trip = tripRef.current;
+        const job = jobRef.current;
+        const leg = drive?.current;
+        const place = drive && trip
+            ? drive.arrived ? 'ถึง' + (trip.charter ? trip.target : nodeName(trip.target))
+                : 'กำลังวิ่งบน' + (leg?.road || 'ถนนที่ไม่ทราบชื่อ') + (leg?.junction ? ' มุ่งหน้าไปทาง' + leg.junction : '')
+            : 'อยู่ที่' + nodeName(profileRef.current.atNode);
+        const steps = [place];
+        if (job && trip?.kind === 'pickup' && !job.dropNode) {
+            steps.push('ไปรับ' + job.rider + 'ที่' + nodeName(job.pickupNode), 'ยังไม่ทราบปลายทางจนกว่าผู้โดยสารจะขึ้นรถ');
+        } else if (job?.dropNode) {
+            steps.push('ไปส่ง' + job.rider + 'ที่' + (job.charter?.name || nodeName(job.dropNode)));
+        } else if (trip && !drive?.arrived) {
+            steps.push('กำลังไป' + nodeName(trip.target));
+        }
+        if (drive && !drive.arrived) steps.push('เหลือ ' + thaiDistance(drive.totalLeft));
+        voice.say(steps.join(' '), true);
+    };
+
     const readStatus = () => {
         const drive = driveRef.current;
         if (drive) { drive.status(); return; }
         const p = profileRef.current;
-        voice.say(`สถานะรถ ${isNight(p.minutes) ? 'ตอนนี้กลางคืน ขับระวัง มองเห็นช้ากว่ากลางวัน' : 'ตอนนี้กลางวัน'} เกียร์${p.gear === 'D' ? 'ขับ' : p.gear === 'N' ? 'ว่าง' : 'ถอย'} ระดับเสียง ${thaiNumber(Math.round(p.volume * 10))} จากสิบ ${p.onDuty ? 'ออนดิวตี้' : 'ออฟดิ้วตี้'} น้ำมันเหลือ ${thaiNumber(Math.round(p.fuel))} เปอร์เซ็นต์ ประตู${p.doorsLocked ? 'ล็อกอยู่' : 'ปลดล็อกแล้ว'} ${p.handbrake ? 'เบรกมือขึ้นอยู่' : 'เบรกมือลงแล้ว'} ${p.seatbelt ? 'คาดเข็มขัดแล้ว' : 'ยังไม่คาดเข็มขัด'} เงิน ${thaiBaht(p.money)} เวลา ${thaiClock(p.minutes)} ความไว้ใจ ${thaiNumber(p.trust)} จากหนึ่งร้อย`, true);
+        voice.say(`สถานะรถ ${isNight(p.minutes) ? 'ตอนนี้กลางคืน ขับระวัง มองเห็นช้ากว่ากลางวัน' : 'ตอนนี้กลางวัน'} เกียร์${p.gear === 'D' ? 'ขับ' : p.gear === 'N' ? 'ว่าง' : 'ถอย'} ระดับเสียง ${thaiNumber(Math.round(p.volume * 10))} จากสิบ ${p.onDuty ? 'ออนดิวตี้' : 'ออฟดิ้วตี้'} น้ำมันเหลือ ${thaiNumber(Math.round(p.fuel))} เปอร์เซ็นต์ ${isBike() ? '' : `ประตู${p.doorsLocked ? 'ล็อกอยู่' : 'ปลดล็อกแล้ว'} `}${p.handbrake ? 'เบรกมือขึ้นอยู่' : 'เบรกมือลงแล้ว'} ${isBike() ? '' : (p.seatbelt ? 'คาดเข็มขัดแล้ว ' : 'ยังไม่คาดเข็มขัด ')}เงิน ${thaiBaht(p.money)} เวลา ${thaiClock(p.minutes)} ความไว้ใจ ${thaiNumber(p.trust)} จากหนึ่งร้อย`, true);
     };
 
     const unlockDoors = () => {
@@ -2094,15 +2115,17 @@ export function App() {
             if (current.fuel <= 0) later(outOfFuel, 1200);
             return;
         }
-        if (!currentJob) return;
         if (currentTrip.kind === 'coffee') {
+            commit({ ...profileRef.current, atNode: currentTrip.target });
             driveRef.current = null;
             tripRef.current = null;
             setTrip(null);
             voice.say('ถึงร้านกาแฟแล้ว เลือกซื้อกาแฟได้เลย', true);
+            save(profileRef.current, true);
             openMenu('coffee');
             return;
         }
+        if (!currentJob) return;
         if (currentTrip.kind === 'pickup') {
             if (!isBike() && profileRef.current.doorsLocked) {
                 pendingBoardRef.current = true;
@@ -2915,6 +2938,7 @@ export function App() {
         if (code === 'ArrowDown') { if (drive) drive.brake(); return true; }
         if (code === 'ArrowLeft') { if (drive) drive.turn('left'); return true; }
         if (code === 'ArrowRight') { if (drive) drive.turn('right'); return true; }
+        if (code === 'KeyC' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) { if (!e.repeat) readLocation(); return true; }
         if (code === 'KeyS') { readStatus(); return true; }
         if (code === 'KeyF') { fuelReport(); return true; }
         if (code === 'Space') { honk(); return true; }
@@ -3566,7 +3590,7 @@ export function App() {
                             }}
                         />
                         <p className="taxi-status">{snap ? `ความเร็ว ${thaiSpeed(snap.speed)} กิโลเมตรต่อชั่วโมง ${snap.label} อีก ${thaiDistance(Math.max(0, snap.toTurn))}` : 'ยังไม่มีเส้นทาง'}</p>
-                        <p className="taxi-status">{`เงิน ${thaiBaht(profile.money)} เวลา ${thaiClock(profile.minutes)} น้ำมัน ${thaiNumber(Math.round(profile.fuel))} เปอร์เซ็นต์ ${profile.onDuty ? 'ออนดิวตี้' : 'ออฟดิวตี้'} ${isNight(profile.minutes) ? 'กลางคืน' : 'กลางวัน'} เกียร์${profile.gear === 'D' ? 'ขับ' : profile.gear === 'N' ? 'ว่าง' : 'ถอย'} เสียง ${thaiNumber(Math.round(profile.volume * 10))} ประตู${profile.doorsLocked ? 'ล็อก' : 'ปลดล็อก'} ${profile.handbrake ? 'เบรกมือขึ้น' : 'เบรกมือลง'} ${profile.seatbelt ? 'คาดเข็มขัดแล้ว' : 'ยังไม่คาดเข็มขัด'} ดาวรวม ${thaiNumber(profile.stars)} ดวง ความไว้ใจ ${thaiNumber(profile.trust)}${paused ? ' หยุดชั่วคราว' : ''}${auto ? ' ออโตไพลอตเปิด' : ''}`}</p>
+                        <p className="taxi-status">{`เงิน ${thaiBaht(profile.money)} เวลา ${thaiClock(profile.minutes)} น้ำมัน ${thaiNumber(Math.round(profile.fuel))} เปอร์เซ็นต์ ${profile.onDuty ? 'ออนดิวตี้' : 'ออฟดิวตี้'} ${isNight(profile.minutes) ? 'กลางคืน' : 'กลางวัน'} เกียร์${profile.gear === 'D' ? 'ขับ' : profile.gear === 'N' ? 'ว่าง' : 'ถอย'} เสียง ${thaiNumber(Math.round(profile.volume * 10))} ${carOf(profile).noDoors ? '' : `ประตู${profile.doorsLocked ? 'ล็อก' : 'ปลดล็อก'} `}${profile.handbrake ? 'เบรกมือขึ้น' : 'เบรกมือลง'} ${carOf(profile).noDoors ? '' : (profile.seatbelt ? 'คาดเข็มขัดแล้ว ' : 'ยังไม่คาดเข็มขัด ')}ดาวรวม ${thaiNumber(profile.stars)} ดวง ความไว้ใจ ${thaiNumber(profile.trust)}${paused ? ' หยุดชั่วคราว' : ''}${auto ? ' ออโตไพลอตเปิด' : ''}`}</p>
                         <p className="taxi-status">{`${ignitionText(profile.ignition)} ${profile.meterOn ? 'มิเตอร์เปิด' : 'มิเตอร์ปิด'} ${acLabel(profile.ac)} ${profile.windowOpen ? 'หน้าต่างเปิด' : 'หน้าต่างปิด'}`}</p>
                         <p className="taxi-status">{trip ? (trip.kind === 'pickup' && pickupLeftRef.current > 0 ? `งานนี้ ไปรับผู้โดยสาร ที่ ${nodeName(trip.target)} เหลือเวลารับ ${thaiNumber(Math.round(pickupLeftRef.current))} วินาที` : `งานนี้ ไปส่งผู้โดยสาร ที่ ${nodeName(trip.target)} เหลือเวลาส่ง ${thaiNumber(secondsLeft)} วินาที`) : 'ยังไม่มีงานที่จับเวลา'}</p>
                         {needsNote(profile) ? <p className="taxi-status">{`สภาพคุณ ${needsNote(profile)}`}</p> : null}
@@ -3594,6 +3618,7 @@ export function App() {
                             <button type="button" className="taxi-button" aria-label="เลี้ยวขวา ปุ่มลูกศรขวา" onClick={() => { driveRef.current?.turn('right'); }}>เลี้ยวขวา</button>
                             <button type="button" className="taxi-button" aria-label="ไฟเลี้ยวซ้าย ปุ่ม R" onClick={() => { driveRef.current?.setIndicator('left'); }}>ไฟเลี้ยวซ้าย</button>
                             <button type="button" className="taxi-button" aria-label="ไฟเลี้ยวขวา ปุ่ม L" onClick={() => { driveRef.current?.setIndicator('right'); }}>ไฟเลี้ยวขวา</button>
+                            <button type="button" className="taxi-button" aria-label="อ่านตำแหน่งและเส้นทาง ปุ่ม C" onClick={readLocation}>ตำแหน่งและเส้นทาง</button>
                             <button type="button" className="taxi-button" aria-label="อ่านสถานะรถ ปุ่ม S" onClick={readStatus}>อ่านสถานะรถ</button>
                             <button type="button" className="taxi-button" aria-label="อ่านน้ำมันที่เหลือและระยะที่วิ่งได้ ปุ่ม F" onClick={fuelReport}>อ่านน้ำมัน</button>
                             <button type="button" className="taxi-button" aria-label="แตร ปุ่ม Space" onClick={honk}>แตร</button>
