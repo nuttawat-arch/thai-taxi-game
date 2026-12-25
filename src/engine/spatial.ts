@@ -204,6 +204,10 @@ export function windowMove(side: 'left' | 'right', down: boolean): void {
 }
 
 /** เสียงจากพิกัดตรง ๆ เผื่อใช้กับจุดที่ไม่อยู่ในตาราง */
+export function motorcycleDismount(): void {
+    playAtPoint({ x: 0, y: 0.1, z: 0.9 }, 'motorcycle-dismount', 1);
+}
+
 function playAtPoint(pos: { x: number; y: number; z: number }, slot: string, gain: number): boolean {
     const got = ensure();
     if (!got) return false;
