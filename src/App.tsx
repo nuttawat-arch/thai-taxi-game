@@ -214,7 +214,7 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
                     detail: 'กด Enter เพื่อฟังว่าปลดล็อกอะไรไปแล้วบ้าง และเหลืออะไรอีก',
                 },
                 ...resumeRow,
-            ],
+            ].map((row, index) => ({ ...row, text: `${thaiNumber(index + 1)} ${rowName(row.text)}` })),
         };
     }
     if (overlay === 'accepted') {
@@ -1933,7 +1933,12 @@ export function App() {
         tripRef.current = null;
         setTrip(null);
         setUi((n) => n + 1);
-        audio.cash();
+        jobRef.current = null;
+        setJob(null);
+        pickupLeftRef.current = 0;
+        offerRef.current = null;
+        setOffer(null);
+        try { audio.cash(); } catch { /* เสียงไม่ควรทำให้การปิดงานล้มเหลว */ }
         // บรรทัดความไว้ใจต้องมาหลังจากคำนวณ reviewed แล้ว ไม่งั้นจะอ้างตัวแปรก่อนประกาศ
         parts.push(`ความไว้ใจตอนนี้ ${thaiNumber(reviewed.trust)} จากหนึ่งร้อย ${trustLine(reviewed)}`);
         if (current.rain) {
@@ -2656,19 +2661,16 @@ export function App() {
             return;
         }
         if (which === 'app') {
-            if (index === 0) { toggleDuty(); return; }
-            if (index === 1) { openMenu('drive'); return; }
-            if (index === 2) { goCoffee(); return; }
-            if (index === 3) { openMenu('depot'); return; }
-            if (index === 4) { openMenu('data'); return; }
-            if (index === 6) { openMenu('achv'); return; }
-            if (index === 7) { resumeJob(); return; }
-            if (index === 8 && isAdmin) { openMenu('admin'); return; }
-            {
-                overlayRef.current = null;
-                setOverlay(null);
-                voice.say('ปิดแอปแล้ว กด Enter เพื่อเปิดแอปหาผู้โดยสารอีกครั้ง', true);
-            }
+            const selected = viewRows()[index]?.key;
+            if (selected === 'onduty' || selected === 'offduty') { toggleDuty(); return; }
+            if (selected === 'drive') { openMenu('drive'); return; }
+            if (selected === 'coffee') { goCoffee(); return; }
+            if (selected === 'depot') { openMenu('depot'); return; }
+            if (selected === 'data') { openMenu('data'); return; }
+            if (selected === 'achv') { openMenu('achv'); return; }
+            if (selected === 'resume') { resumeJob(); return; }
+            if (selected === 'admin' && isAdmin) { openMenu('admin'); return; }
+            closeMenu();
             return;
         }
         if (which === 'offer') {
