@@ -18,20 +18,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - name: Use the source entry point in the build workspace
-        run: |
-          node --input-type=module <<'JS'
-          import { readFileSync, writeFileSync } from 'node:fs';
-          const path = 'index.html';
-          let html = readFileSync(path, 'utf8');
-          html = html.replace(/<script[^>]* src="\.\/assets\/[^"]+"[^>]*><\/script>/g, '');
-          html = html.replace(/<link[^>]* href="\.\/assets\/[^"]+"[^>]*>/g, '');
-          if (!html.includes('/src/main.tsx')) {
-            if (!html.includes('</body>')) throw new Error('Missing game HTML body');
-            html = html.replace('</body>', '<script type="module" src="/src/main.tsx"></script></body>');
-          }
-          writeFileSync(path, html);
-          JS
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
