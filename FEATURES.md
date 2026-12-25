@@ -16,15 +16,17 @@
 | Toyota Hiace | 9 | Van, level 4 |
 | Mercedes-Benz OF | 30 | Bus, level 5 |
 
-- New profiles own only the free Wave. Existing saves keep their vehicles.
+- New profiles start with only the free Wave. Legacy saves keep their previously owned vehicles until a trade-in.
 - Fares pay for the people carried: the first passenger at full fare, each extra at 70 percent.
-- Engine recordings use start, idle, rev and load; the five-seat taxi shares the van’s recordings. Vehicle purchases require the level shown above and sufficient funds; existing vehicles remain available.
+- Engine recordings use start, idle, rev and load; the five-seat taxi shares the van’s recordings. Vehicle purchases require the level shown above and enough money after trade-in credit.
 
 ## Garage and switching vehicles
 
 - The depot is a real place on the map (อู่รถ).
 - The start screen has a button ไปที่อู่รถของฉัน: it starts the game, drives him to the nearest garage, speaks which cars are parked there with their seat counts, and opens the list.
-- Switching is free and never resets progress.
+- The passenger app only offers switching when a legacy save has another vehicle.
+- Buying a new vehicle trades in the current one rather than adding to the collection. Credit is 50% of the current vehicle price plus 50% of installed upgrade prices, capped at the replacement price. Only the replacement remains and it starts without the old upgrades.
+- H or the on-screen Help button opens the controls guide. Motorcycle-only play hides and ignores unsupported door, seatbelt, A/C and window controls.
 
 ## Missions
 
