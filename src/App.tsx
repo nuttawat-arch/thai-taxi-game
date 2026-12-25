@@ -761,6 +761,14 @@ export function App() {
                 const currentSession = sessionRef.current;
                 if (!currentSession || currentSession.uid !== session.uid) return;
                 const result = await cloudWriteSave(currentSession, record);
+                if (result.ok && settlement) {
+                    const verified = await cloudReadSave(currentSession);
+                    if (!verified.ok || !verified.value || verified.value.savedAt !== record.savedAt || verified.value.profile?.money !== record.profile.money || verified.value.profile?.trips !== record.profile.trips) {
+                        document.documentElement.dataset.settlementSave = 'fail';
+                        voice.say('ยังยืนยันการบันทึกผลเที่ยวไม่ได้ เซิร์ฟเวอร์ยังไม่แสดงยอดเงินและจำนวนเที่ยวล่าสุด อย่าเพิ่งปิดเกม', true);
+                        return;
+                    }
+                }
                 if (result.ok) {
                     if (settlement) {
                         document.documentElement.dataset.settlementSave = 'ok';
