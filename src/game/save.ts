@@ -24,9 +24,9 @@ export function migrate(raw: any): { profile: Profile; fromSchema: number; migra
     // รุ่น 1 ไม่มีรายการรถที่ถืออยู่ และไม่มีจำนวนที่นั่ง ต้องเติมให้ครบ
     if (fromSchema < 2) {
         const owned: string[] = Array.isArray(body.owned) ? body.owned.slice() : [];
-        const base = typeof body.carId === 'string' ? body.carId : 'corolla';
+        const base = typeof body.carId === 'string' ? body.carId : 'wave';
         if (owned.indexOf(base) < 0) owned.push(base);
-        // เวฟเป็นรถคันที่สองที่ให้ฟรีทุกเซฟ
+        // เติมเวฟฟรีให้เซฟรุ่นเก่าโดยไม่ลบรถที่ผู้เล่นมีอยู่
         if (owned.indexOf('wave') < 0) owned.push('wave');
         body.owned = owned;
     }
