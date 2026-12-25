@@ -7,15 +7,15 @@
 
 | Vehicle | Seats | Notes |
 | --- | --- | --- |
-| Honda Wave (motorcycle) | 1 | No doors, no seatbelt, no air-conditioning; those keys answer that a bike has none |
-| Toyota Corolla Altis | 4 | Starting car |
+| Honda Wave (motorcycle) | 1 | Only starting vehicle for a new profile. No doors, no seatbelt, no air-conditioning; those keys answer that a bike has none |
+| Toyota Corolla Altis | 4 | Available to buy for 2,200 baht |
 | Honda City | 3 | |
 | Isuzu D-Max | 2 | Single cab |
 | Toyota Hilux Revo | 4 | |
 | Toyota Hiace | 9 | Van |
 | Mercedes-Benz OF | 30 | Bus |
 
-- The Wave is free and sits in the garage beside the Corolla from the start; nothing is reset.
+- New profiles own only the free Wave. Existing saves keep their vehicles.
 - Fares pay for the people carried: the first passenger at full fare, each extra at 70 percent.
 - Each vehicle has its own engine set with four parts: start, idle, rev and load.
 
