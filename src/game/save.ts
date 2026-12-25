@@ -40,7 +40,7 @@ export function applySave(text: string | null): ReadResult {
     if (!text) return { record: null, fromSchema: 0, migrated: false };
     try {
         const parsed = JSON.parse(text);
-        const raw = parsed && parsed.profile ? parsed : parsed;
+        const raw = parsed && parsed.profile ? parsed.profile : parsed;
         if (!raw || typeof raw.money !== 'number' || typeof raw.atNode !== 'string' || !Array.isArray(raw.bag)) {
             return { record: null, fromSchema: schemaOf(parsed), migrated: false, error: 'ไฟล์เซฟไม่ครบถ้วน' };
         }
