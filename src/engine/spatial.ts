@@ -135,9 +135,10 @@ export function stepsApproach(side: 'left' | 'right', count = 4): void {
 }
 
 /** นั่งลง เบาะยุบตัวลงเล็กน้อย */
-export function seatSit(spot: Spot, gain = 0.8): void {
+export function seatSit(spot: Spot | { x: number; y: number; z: number }, gain = 0.8): void {
     // ใช้ไฟล์จริงเท่านั้น ถ้ายังไม่มีก็เงียบ
-    playAt(spot, 'seat-sit', gain);
+    if (typeof spot === 'string') playAt(spot, 'seat-sit', gain);
+    else playAtPoint(spot, 'seat-sit', gain);
 }
 
 let acSource: AudioBufferSourceNode | null = null;
