@@ -41,6 +41,7 @@ export const CAR_ENGINE_SET: Record<string, string> = {
     wave: 'moto',
     dmax: 'dmax',
     revo: 'revo',
+    taxi5: 'hiace',
     hiace: 'hiace',
     ofbus: 'bus',
 };
