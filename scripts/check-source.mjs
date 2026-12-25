@@ -3,9 +3,11 @@
 // 2) ประกาศซ้ำในไฟล์เดียวกัน
 // 3) บล็อกโค้ดยาวที่ซ้ำกันติดกัน (สาเหตุของการประกาศซ้ำ)
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const files = [];
 function walk(dir) {
     for (const name of readdirSync(dir)) {
@@ -23,6 +25,15 @@ const problems = [];
 for (const file of files) {
     const text = readFileSync(file, 'utf8');
     const rel = file.replace(root, '');
+    for (const { fileName } of ts.preProcessFile(text, true, true).importedFiles) {
+        if (!fileName.startsWith('./') && !fileName.startsWith('../')) continue;
+        const target = resolve(dirname(file), fileName.split(/[?#]/, 1)[0]);
+        const extensions = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.json'];
+        const candidates = [target, ...extensions.map((ext) => target + ext), ...extensions.map((ext) => join(target, 'index' + ext))];
+        if (!candidates.some((candidate) => statSync(candidate, { throwIfNoEntry: false })?.isFile())) {
+            problems.push(`${rel}: ไม่พบไฟล์ที่ import จาก ${fileName}`);
+        }
+    }
     const lines = text.split('\n');
 
     // 1) refs ถูกใช้แต่ไม่ประกาศ
