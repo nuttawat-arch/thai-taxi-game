@@ -866,7 +866,9 @@ export function App() {
         try { ambience.setZoneBed(null); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
         poseOverrideRef.current = null;
         const current = profileRef.current;
-        try { audio.doorMove(true, 'right'); later(() => audio.doorMove(false, 'right'), 700); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
+        if (!carOf(current).noDoors) {
+            try { audio.doorMove(true, 'right'); later(() => audio.doorMove(false, 'right'), 700); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
+        }
         const drive = new Drive(legs, makeEv(), Math.round(maxSpeed(current) * (current.rain ? 0.75 : 1)));
         drive.fuelNote = () => `น้ำมันเหลือ ${thaiNumber(Math.round(profileRef.current.fuel))} เปอร์เซ็นต์`;
         drive.handbrake = current.handbrake;
@@ -1591,7 +1593,7 @@ export function App() {
 
     const offerNext = (second = false) => {
         const current = profileRef.current;
-        if (!current.onDuty) return;
+        if (!current.onDuty || (second && autoRef.current && tripRef.current)) return;
         const rider = RIDERS[Math.floor(Math.random() * RIDERS.length)];
         // จำนวนผู้โดยสารของเที่ยวนี้ ตามจำนวนที่นั่งของรถที่ใช้อยู่
         const riders = pickRiders(carOf(current).seats);
@@ -3627,7 +3629,7 @@ export function App() {
                         />
                         <p className="taxi-status">{snap ? `ความเร็ว ${thaiSpeed(snap.speed)} กิโลเมตรต่อชั่วโมง ${snap.label} อีก ${thaiDistance(Math.max(0, snap.toTurn))}` : 'ยังไม่มีเส้นทาง'}</p>
                         <p className="taxi-status">{`เงิน ${thaiBaht(profile.money)} เวลา ${thaiClock(profile.minutes)} น้ำมัน ${thaiNumber(Math.round(profile.fuel))} เปอร์เซ็นต์ ${profile.onDuty ? 'ออนดิวตี้' : 'ออฟดิวตี้'} ${isNight(profile.minutes) ? 'กลางคืน' : 'กลางวัน'} เกียร์${profile.gear === 'D' ? 'ขับ' : profile.gear === 'N' ? 'ว่าง' : 'ถอย'} เสียง ${thaiNumber(Math.round(profile.volume * 10))} ${carOf(profile).noDoors ? '' : `ประตู${profile.doorsLocked ? 'ล็อก' : 'ปลดล็อก'} `}${profile.handbrake ? 'เบรกมือขึ้น' : 'เบรกมือลง'} ${carOf(profile).noDoors ? '' : (profile.seatbelt ? 'คาดเข็มขัดแล้ว ' : 'ยังไม่คาดเข็มขัด ')}ดาวรวม ${thaiNumber(profile.stars)} ดวง ความไว้ใจ ${thaiNumber(profile.trust)}${paused ? ' หยุดชั่วคราว' : ''}${auto ? ' ออโตไพลอตเปิด' : ''}`}</p>
-                        <p className="taxi-status">{`${ignitionText(profile.ignition)} ${profile.meterOn ? 'มิเตอร์เปิด' : 'มิเตอร์ปิด'} ${acLabel(profile.ac)} ${profile.windowOpen ? 'หน้าต่างเปิด' : 'หน้าต่างปิด'}`}</p>
+                        <p className="taxi-status">{`${ignitionText(profile.ignition)} ${profile.meterOn ? 'มิเตอร์เปิด' : 'มิเตอร์ปิด'} ${carOf(profile).noDoors ? '' : `${acLabel(profile.ac)} ${profile.windowOpen ? 'หน้าต่างเปิด' : 'หน้าต่างปิด'}`}`}</p>
                         <p className="taxi-status">{trip ? (trip.kind === 'pickup' && pickupLeftRef.current > 0 ? `งานนี้ ไปรับผู้โดยสาร ที่ ${nodeName(trip.target)} เหลือเวลารับ ${thaiNumber(Math.round(pickupLeftRef.current))} วินาที` : `งานนี้ ไปส่งผู้โดยสาร ที่ ${nodeName(trip.target)} เหลือเวลาส่ง ${thaiNumber(secondsLeft)} วินาที`) : 'ยังไม่มีงานที่จับเวลา'}</p>
                         {needsNote(profile) ? <p className="taxi-status">{`สภาพคุณ ${needsNote(profile)}`}</p> : null}
                         {menuData ? (
@@ -3675,8 +3677,8 @@ export function App() {
                             <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดมิเตอร์ ปุ่ม M ตอนนี้${profile.meterOn ? 'เปิดอยู่' : 'ปิดอยู่'}`} onClick={toggleMeter}>มิเตอร์</button>
                             <button type="button" className="taxi-button" aria-label="ตั้งค่าโดยสาร ปุ่ม Shift M" onClick={openFareSetting}>ตั้งค่าโดยสาร</button>
                             {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดแอร์ ปุ่ม V ตอนนี้${acLabel(profile.ac)}`} onClick={toggleAc}>แอร์</button>}
-                            <button type="button" className="taxi-button" aria-label="เพิ่มแอร์ ปุ่ม X" onClick={() => changeAc(1)}>เพิ่มแอร์</button>
-                            <button type="button" className="taxi-button" aria-label="ลดแอร์ ปุ่ม Z" onClick={() => changeAc(-1)}>ลดแอร์</button>
+                            {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label="เพิ่มแอร์ ปุ่ม X" onClick={() => changeAc(1)}>เพิ่มแอร์</button>}
+                            {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label="ลดแอร์ ปุ่ม Z" onClick={() => changeAc(-1)}>ลดแอร์</button>}
                             {!carOf(profile).noDoors && <button type="button" className="taxi-button" aria-label={`เปิดหรือปิดหน้าต่าง ปุ่ม W${profile.carId === 'taxi5' ? ' หรือ Shift Q' : ''} ตอนนี้${profile.windowOpen ? 'เปิดอยู่' : 'ปิดอยู่'}`} onClick={toggleWindow}>หน้าต่าง</button>}
                             <button type="button" className="taxi-button" aria-label={`หยุดชั่วคราว ปุ่ม Shift P ตอนนี้${paused ? 'หยุดอยู่' : 'เล่นอยู่'}`} onClick={togglePause}>หยุดชั่วคราว</button>
                             <button type="button" className="taxi-button" aria-label="ปิดเมนู ปุ่ม Escape" onClick={closeMenu}>ปิดเมนู</button>
