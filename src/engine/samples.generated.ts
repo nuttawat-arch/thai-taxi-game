@@ -88,6 +88,8 @@ export type SampleSlot =
     | 'vending-can'
     | 'amb-garage'
     | 'amb-welding'
+    | 'seat-sit'
+    | 'step-approach'
     | 'ui-key-number'
     | 'ui-purchase'
     | 'ui-move'
@@ -201,6 +203,9 @@ import url_vending_coin from '../../assets/vending-coin-32a_ZOBO.mp3';
 
 import url_ui_key_number from './audio/samples/ui-key-number.mp3';
 
+import url_board_seat from './audio/samples/seat-sit.mp3';
+import url_board_step from './audio/samples/step-approach.mp3';
+
 export const SAMPLE_IMPORTS: Partial<Record<SampleSlot, string>> = {
     'achievement-complete': url_achievement_complete,
     'aircraft-flyover': url_aircraft_flyover,
@@ -294,6 +299,8 @@ export const SAMPLE_IMPORTS: Partial<Record<SampleSlot, string>> = {
     'ui-purchase': url_ui_purchase,
     'ui-select': url_ui_select,
     'ui-key-number': url_ui_key_number,
+    'seat-sit': url_board_seat,
+    'step-approach': url_board_step,
     'unlock-beep': url_unlock_beep,
     'unlock-clunk': url_unlock_clunk,
     'unlock-heavy': url_unlock_heavy,
@@ -302,4 +309,4 @@ export const SAMPLE_IMPORTS: Partial<Record<SampleSlot, string>> = {
     'vending-coin': url_vending_coin,
 };
 
-export const SAMPLE_SLOTS: SampleSlot[] = ['engine-base', 'engine-a-start', 'engine-a-idle', 'engine-a-rev', 'engine-b-start', 'engine-b-idle', 'engine-b-rev', 'engine-c-start', 'engine-c-idle', 'engine-c-rev', 'engine-hatch-start', 'engine-hatch-idle', 'engine-hatch-rev', 'engine-hatch-load', 'engine-dmax-start', 'engine-dmax-idle', 'engine-dmax-rev', 'engine-dmax-load', 'engine-revo-start', 'engine-revo-idle', 'engine-revo-rev', 'engine-revo-load', 'engine-hiace-start', 'engine-hiace-idle', 'engine-hiace-rev', 'engine-hiace-load', 'engine-bus-start', 'engine-bus-idle', 'engine-bus-rev', 'engine-bus-load', 'engine-moto-start', 'engine-moto-idle', 'engine-moto-rev', 'engine-moto-load', 'gear-shift', 'reverse', 'door-left-open', 'door-left-close', 'door-right-open', 'door-right-close', 'door-open', 'door-close', 'lock', 'unlock', 'horn', 'refuel', 'level-up', 'new-job', 'mission-unlock', 'amb-market', 'amb-hospital', 'amb-shop', 'amb-street', 'amb-park', 'amb-rest', 'amb-night', 'amb-traffic', 'achievement-complete', 'amb-airport', 'amb-morning', 'amb-day', 'amb-evening', 'amb-beach', 'amb-birds-evening', 'amb-water', 'amb-water-empty', 'amb-rain', 'amb-cafe', 'amb-cafe-counter', 'amb-cafe-pos', 'coffee-machine', 'sfx-crash', 'coin-insert', 'drink-water', 'drink-cup', 'drink-coffee', 'eat-food', 'vending-coin', 'lock-clunk', 'lock-beep', 'lock-heavy', 'unlock-clunk', 'unlock-beep', 'unlock-heavy', 'vending-can', 'amb-garage', 'amb-welding', 'ui-key-number', 'ui-purchase', 'ui-move', 'ui-select', 'ui-open', 'ui-close', 'ui-error', 'ui-confirm', 'ui-cancel', 'amb-airport-announce', 'amb-airport-food', 'aircraft-flyover'];
+export const SAMPLE_SLOTS: SampleSlot[] = ['seat-sit', 'step-approach', 'engine-base', 'engine-a-start', 'engine-a-idle', 'engine-a-rev', 'engine-b-start', 'engine-b-idle', 'engine-b-rev', 'engine-c-start', 'engine-c-idle', 'engine-c-rev', 'engine-hatch-start', 'engine-hatch-idle', 'engine-hatch-rev', 'engine-hatch-load', 'engine-dmax-start', 'engine-dmax-idle', 'engine-dmax-rev', 'engine-dmax-load', 'engine-revo-start', 'engine-revo-idle', 'engine-revo-rev', 'engine-revo-load', 'engine-hiace-start', 'engine-hiace-idle', 'engine-hiace-rev', 'engine-hiace-load', 'engine-bus-start', 'engine-bus-idle', 'engine-bus-rev', 'engine-bus-load', 'engine-moto-start', 'engine-moto-idle', 'engine-moto-rev', 'engine-moto-load', 'gear-shift', 'reverse', 'door-left-open', 'door-left-close', 'door-right-open', 'door-right-close', 'door-open', 'door-close', 'lock', 'unlock', 'horn', 'refuel', 'level-up', 'new-job', 'mission-unlock', 'amb-market', 'amb-hospital', 'amb-shop', 'amb-street', 'amb-park', 'amb-rest', 'amb-night', 'amb-traffic', 'achievement-complete', 'amb-airport', 'amb-morning', 'amb-day', 'amb-evening', 'amb-beach', 'amb-birds-evening', 'amb-water', 'amb-water-empty', 'amb-rain', 'amb-cafe', 'amb-cafe-counter', 'amb-cafe-pos', 'coffee-machine', 'sfx-crash', 'coin-insert', 'drink-water', 'drink-cup', 'drink-coffee', 'eat-food', 'vending-coin', 'lock-clunk', 'lock-beep', 'lock-heavy', 'unlock-clunk', 'unlock-beep', 'unlock-heavy', 'vending-can', 'amb-garage', 'amb-welding', 'ui-key-number', 'ui-purchase', 'ui-move', 'ui-select', 'ui-open', 'ui-close', 'ui-error', 'ui-confirm', 'ui-cancel', 'amb-airport-announce', 'amb-airport-food', 'aircraft-flyover'];
