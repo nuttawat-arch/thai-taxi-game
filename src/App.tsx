@@ -1870,7 +1870,8 @@ export function App() {
                 parts.push(`${story.failLine} ไม่ได้โบนัส และความไว้ใจลดลง`);
             }
         }
-        if (!car.noDoors) {
+        if (car.noDoors) later(() => spatial.motorcycleDismount(), 0);
+        else {
             for (const [index, seat] of (currentJob.seats ?? [spatial.seatFor(0, car.seats)]).entries()) {
                 const door = seat.x > 0 ? 'door-right' : 'door-left';
                 later(() => spatial.playAt(door, door + '-open', 1), index * 280);
@@ -1984,6 +1985,7 @@ export function App() {
             voice.say('จอดรถให้สนิทก่อนขอให้ผู้โดยสารลง', true);
             return;
         }
+        if (isBike()) later(() => spatial.motorcycleDismount(), 0);
         autoRef.current = false;
         setAuto(false);
         jobRef.current = null;
