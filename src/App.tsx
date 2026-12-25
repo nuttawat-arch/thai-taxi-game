@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Closing, FileCard, Group, Header, useLocalState } from './host';
+import { Closing, FileCard, Group, Header } from './host';
 import { Drive } from './game/drive';
 import { BY_ID, NODES, applyOsmGraph, bearing, nearestCoffee, nodeName, pickTarget, randomNode, route, routeMeters } from './game/world';
 import { CARS, Profile, REGULAR_AFTER, afterRide, afterTrip, carOf, groupMultiplier, isNight, maxSpeed, needsNote, newProfile, pickRiders, regularOf, thaiClock, trustLine, withReview, withTrust } from './game/profile';
@@ -7,7 +7,6 @@ import { UPGRADES, acPower, levelOf, newUpgrades, seatBonus, smoothBonus, upgrad
 import { soundSourceReport } from './engine/samples';
 import { noteAction } from './engine/errors';
 import { POLL_INTERVAL_MS, checkAdmin, listBroadcasts, sendBroadcast } from './engine/broadcast';
-import { createSaveStorage } from './engine/storage';
 import { applySave, toRecord } from './game/save';
 import { AccountRef, authErrorLine, createAccount, signIn } from './game/auth';
 import { CloudSession, cloudErrorLine, cloudReadSave, cloudRefresh, cloudSignIn, cloudSignUp, cloudWriteSave } from './engine/firebase';
@@ -631,7 +630,6 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
 }
 
 export function App() {
-    const [raw, setRaw, savedState] = useLocalState(SAVE_KEY, '');
     const [profile, setProfile] = useState<Profile>(() => newProfile(randomSpawn()));
     const [phase, setPhase] = useState<'home' | 'drive'>('home');
     const [mode, setMode] = useState<VoiceMode>('sr');
@@ -663,8 +661,6 @@ export function App() {
     const fileRef = useRef<HTMLInputElement | null>(null);
     // เซฟทั้งหมดผ่านที่เก็บเดียว อีกวันสลับไปคลาวด์ได้โดยไม่ต้องแก้เกม
     // ที่เก็บจริงตอนนี้คือที่เก็บของหน้าเว็บ (ไม่ใช่ localStorage เพราะกรอบของหน้านี้บล็อกไว้)
-    const hostRef = useRef<{ readText: () => string | null; writeText: (text: string) => void }>({ readText: () => null, writeText: () => { /* ยังไม่พร้อม */ } });
-    const storeRef = useRef(createSaveStorage({ readText: () => hostRef.current.readText(), writeText: (text) => hostRef.current.writeText(text) }));
     // บัญชีและเซฟของแต่ละบัญชี ผ่านที่เก็บเดียว สลับไปคลาวด์ได้โดยไม่ต้องแก้เกม
     const accountRef = useRef<AccountRef | null>(null);
     const sessionRef = useRef<CloudSession | null>(null);
@@ -674,7 +670,6 @@ export function App() {
     const adminRef = useRef(false);
     const lastBroadcastRef = useRef('');
     const pollRef = useRef<number | null>(null);
-    const loadedRef = useRef(false);
     const arriveCbRef = useRef<() => void>(() => {});
     const lastAmbienceSpeed = useRef(0);
     const lastPickRef = useRef(0);
@@ -719,8 +714,6 @@ export function App() {
     const tripRef = useRef<Trip | null>(null);
     const viewRef = useRef<number[] | null>(null);
 
-    hostRef.current.readText = () => raw || null;
-    hostRef.current.writeText = (text: string) => setRaw(text);
     profileRef.current = profile;
     phaseRef.current = phase;
     overlayRef.current = overlay;
@@ -740,19 +733,6 @@ export function App() {
 
     useEffect(() => () => { timersRef.current.forEach((id) => window.clearTimeout(id)); }, []);
 
-    // ถ้าปิดแท็บหรือสลับแอป ให้เขียนเซฟที่ค้างอยู่ลงเครื่องทันที
-    useEffect(() => {
-        const flush = () => { try { storeRef.current.flush(); } catch { /* ไม่เป็นไร */ } };
-        window.addEventListener('beforeunload', flush);
-        window.addEventListener('pagehide', flush);
-        document.addEventListener('visibilitychange', flush);
-        return () => {
-            window.removeEventListener('beforeunload', flush);
-            window.removeEventListener('pagehide', flush);
-            document.removeEventListener('visibilitychange', flush);
-        };
-    }, []);
-
     const resumeRef = useRef<any>(null);
     const checkpointAtRef = useRef(0);
     const capture = (next: Profile) => {
@@ -763,14 +743,15 @@ export function App() {
             elapsed: elapsedRef.current, clock: clockAccRef.current, pickup: pickupLeftRef.current, pendingBoard: pendingBoardRef.current,
             queuedLeft: queuedLeftRef.current, slow: slowRef.current, smooth: smoothRef.current, fuelAcc: fuelAccRef.current, fuelTick: fuelTickRef.current } } as Profile);
     };
-    const settlementKey = (uid: string) => SAVE_KEY + ':settled:' + uid;
     const save = useCallback((next: Profile, immediate = false, settlement = false) => {
         // เขียนเซฟขึ้นคลาวด์แบบหน่วง ถ้าล้มเหลวเซฟในหน่วยความจำยังอยู่ครบและพูดให้รู้
         const session = sessionRef.current;
-        if (!session) return;
+        if (!session) {
+            if (settlement) voice.say('เที่ยวนี้ไม่ได้บันทึก เพราะยังไม่ได้เข้าสู่ระบบ', true);
+            return;
+        }
         const record = JSON.parse(JSON.stringify(capture(next)));
         if (settlement) {
-            try { localStorage.setItem(settlementKey(session.uid), JSON.stringify(record)); } catch { /* ยังลองบันทึกคลาวด์ต่อ */ }
             document.documentElement.dataset.settlementSave = 'pending';
         }
         if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
@@ -782,10 +763,6 @@ export function App() {
                 const result = await cloudWriteSave(currentSession, record);
                 if (result.ok) {
                     if (settlement) {
-                        try {
-                            const pending = JSON.parse(localStorage.getItem(settlementKey(session.uid)) || 'null');
-                            if (pending?.savedAt === record.savedAt) localStorage.removeItem(settlementKey(session.uid));
-                        } catch { /* การเขียนคลาวด์สำเร็จแล้ว */ }
                         document.documentElement.dataset.settlementSave = 'ok';
                         voice.say('บันทึกผลเที่ยวขึ้นคลาวด์แล้ว', true);
                     }
@@ -798,7 +775,7 @@ export function App() {
                     document.documentElement.dataset.saveError = result.error;
                 }
                 if (settlement) document.documentElement.dataset.settlementSave = 'fail';
-                if (!saveWarnedRef.current) {
+                if (settlement || !saveWarnedRef.current) {
                     saveWarnedRef.current = true;
                     voice.say(`บันทึกขึ้นคลาวด์ไม่สำเร็จ ${cloudErrorLine(result.error)} เกมยังเล่นต่อได้ แต่เซฟล่าสุดยังไม่ขึ้นคลาวด์`, true);
                 }
@@ -815,31 +792,6 @@ export function App() {
         save(next);
     }, [save]);
 
-    useEffect(() => {
-        if (!savedState.ready || loadedRef.current) return;
-        loadedRef.current = true;
-        if (!raw) {
-            setHasSave(false);
-            return;
-        }
-        try {
-            const result = applySave(raw);
-            const merged = result.record ? result.record.profile : null;
-            if (merged) {
-                if (typeof document !== 'undefined') {
-                    document.documentElement.dataset.saveSchema = String(result.fromSchema);
-                    document.documentElement.dataset.saveMigrated = result.migrated ? 'yes' : 'no';
-                }
-                resumeRef.current = (merged as any).resume ?? null;
-                profileRef.current = merged;
-                setProfile(merged);
-                setNameDraft(merged.driverName || '');
-                setHasSave(true);
-            }
-        } catch {
-            setHasSave(false);
-        }
-    }, [savedState.ready, raw]);
 
     useEffect(() => {
         // จังหวะเดียวที่ปลดล็อกเสียง: ทุกการกดหรือพิมพ์จะปลุกทั้งเสียงเกมและเสียงบรรยากาศ
@@ -1495,19 +1447,7 @@ export function App() {
                     voice.say('ไฟล์นี้ไม่ใช่ไฟล์เซฟของเกมนี้ ยังไม่เปลี่ยนอะไร', true);
                     return;
                 }
-                let chosen = parsed.record;
-            let recovered = false;
-            try {
-                const key = settlementKey(session.uid);
-                const pending = applySave(localStorage.getItem(key) || '').record;
-                if (pending && pending.profile.trips > chosen.profile.trips && Date.parse(pending.savedAt) >= Date.parse(chosen.savedAt)) {
-                    chosen = pending;
-                    recovered = true;
-                } else if (pending && chosen.profile.trips >= pending.profile.trips) {
-                    localStorage.removeItem(key);
-                }
-            } catch { /* ใช้เซฟคลาวด์เดิม */ }
-            const merged = chosen.profile as Profile;
+                const merged = parsed.record.profile as Profile;
                 resumeRef.current = (merged as any).resume ?? null;
                 if (resumeRef.current && phaseRef.current === 'drive') {
                     voice.say('กลับไปหน้าเริ่มเกมก่อนนำเข้าเซฟที่มีเที่ยวค้าง', true);
@@ -3337,14 +3277,10 @@ export function App() {
         }
         const session = result.value;
         const display = (nickDraft || email).trim();
-        rememberDevice(session, email, display, Date.now() + 45 * 86400000);
         await acceptSession(session, email, display);
     };
 
     const deviceKey = 'thai-taxi-game.device.v1';
-    function rememberDevice(session: CloudSession, email: string, display: string, until: number) {
-        try { localStorage.setItem(deviceKey, JSON.stringify({ uid: session.uid, refresh: session.refreshToken, email, display, until })); } catch { /* private browsing or storage unavailable */ }
-    }
     function forgetDevice() {
         try { localStorage.removeItem(deviceKey); } catch { /* storage unavailable */ }
     }
@@ -3379,7 +3315,6 @@ export function App() {
             const line = `เข้าสู่ระบบแล้ว ยินดีต้อนรับ ${display} เซฟบนคลาวด์มีเงิน ${thaiBaht(merged.money)} ระดับ ${thaiNumber(merged.level)} เที่ยว ${thaiNumber(merged.trips)} ครั้ง`;
             setAuthLine(line);
             voice.say(line, true);
-            if (recovered) save(merged, true, true);
         } else if (!loaded.ok) {
             const line = `เข้าสู่ระบบแล้ว แต่ยังอ่านเซฟบนคลาวด์ไม่ได้ ${cloudErrorLine(loaded.error)} เริ่มเล่นใหม่ก่อนได้`;
             setAuthLine(line);
@@ -3394,26 +3329,23 @@ export function App() {
     };
 
     useEffect(() => {
+        forgetDevice();
+        try {
+            for (const key of Object.keys(localStorage)) {
+                if (key === SAVE_KEY || key.startsWith(SAVE_KEY + ':settled:')) localStorage.removeItem(key);
+            }
+        } catch { /* storage unavailable */ }
         let active = true;
         let refreshing = false;
         const refresh = async () => {
-            if (refreshing) return;
-            let saved;
-            try { saved = JSON.parse(localStorage.getItem(deviceKey) || 'null'); } catch { forgetDevice(); return; }
-            if (!saved) return;
-            if (typeof saved.until !== 'number' || saved.until <= Date.now() || typeof saved.refresh !== 'string' || typeof saved.uid !== 'string' || typeof saved.email !== 'string' || typeof saved.display !== 'string') { forgetDevice(); return; }
             const previous = sessionRef.current;
-            if (previous && (previous.uid !== saved.uid || previous.expiresAt > Date.now() / 1000 + 60)) return;
+            if (!previous || refreshing || previous.expiresAt > Date.now() / 1000 + 60) return;
             refreshing = true;
             try {
-                const result = await cloudRefresh(saved.refresh);
-                if (!active || sessionRef.current !== previous || !result.ok || result.value.uid !== saved.uid) return;
-                rememberDevice(result.value, saved.email, saved.display, saved.until);
-                if (previous) sessionRef.current = result.value;
-                else await acceptSession(result.value, saved.email, saved.display);
+                const result = await cloudRefresh(previous.refreshToken);
+                if (active && sessionRef.current === previous && result.ok && result.value.uid === previous.uid) sessionRef.current = result.value;
             } finally { refreshing = false; }
         };
-        void refresh();
         const timer = window.setInterval(() => { void refresh(); }, 30000);
         return () => { active = false; window.clearInterval(timer); };
     }, []);
@@ -3610,7 +3542,7 @@ export function App() {
                     </div>
                     {authLine ? <p aria-live="polite">{authLine}</p> : null}
                     {account ? <><p>{`ลงชื่อไว้แล้วในชื่อ ${account.displayName}`}</p><button type="button" className="taxi-button" onClick={() => { forgetDevice(); window.location.reload(); }}>ออกจากระบบและลืมอุปกรณ์นี้</button></> : null}
-                    <p>เบราว์เซอร์นี้จำการเข้าสู่ระบบไว้สูงสุด 45 วัน อย่าใช้บนเครื่องสาธารณะ</p>
+                    <p>เซฟเก็บบนเซิร์ฟเวอร์เท่านั้น เปิดแท็บใหม่ต้องเข้าสู่ระบบอีกครั้ง เล่นโดยไม่เข้าสู่ระบบได้ แต่จะไม่เก็บความคืบหน้า</p>
                     <div className="taxi-buttons">
                         <button type="button" className="taxi-button" onClick={() => (accountRef.current ? start('tts') : voice.say('เข้าสู่ระบบหรือสร้างบัญชีก่อน แล้วค่อยกดเริ่ม', true))}>เริ่ม ใช้เสียงพูดของเบราว์เซอร์</button>
                         <button type="button" className="taxi-button" onClick={() => (accountRef.current ? start('sr') : voice.say('เข้าสู่ระบบหรือสร้างบัญชีก่อน แล้วค่อยกดเริ่ม', true))}>เริ่ม ให้โปรแกรมอ่านหน้าจออ่าน</button>
