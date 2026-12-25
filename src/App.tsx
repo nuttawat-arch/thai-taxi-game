@@ -2785,6 +2785,7 @@ export function App() {
             togglePause();
             return true;
         }
+        if (phaseRef.current === 'drive' && code === 'KeyT' && e.shiftKey) { if (!e.repeat) toggleIgnition(); return true; }
         if (phaseRef.current === 'drive' && code === 'KeyE' && !e.shiftKey) {
             if (!e.repeat) startEngine();
             return true;
@@ -2888,7 +2889,6 @@ export function App() {
         if (code === 'KeyI') { openMenu('inventory'); return true; }
         if (code === 'KeyG') { openMenu('gps'); return true; }
         if (code === 'KeyY') { openMissions(); return true; }
-        if (code === 'KeyT' && e.shiftKey) { toggleIgnition(); return true; }
         if (code === 'KeyT') { reportTime(); return true; }
         if (code === 'KeyA' && e.shiftKey) { openMenu('achv'); return true; }
         if (code === 'KeyA') { toggleAuto(); return true; }
