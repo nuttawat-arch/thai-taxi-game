@@ -8,16 +8,17 @@
 | Vehicle | Seats | Notes |
 | --- | --- | --- |
 | Honda Wave (motorcycle) | 1 | Only starting vehicle for a new profile. No doors, no seatbelt, no air-conditioning; those keys answer that a bike has none |
-| Toyota Corolla Altis | 4 | Available to buy for 2,200 baht |
-| Honda City | 3 | |
-| Isuzu D-Max | 2 | Single cab |
-| Toyota Hilux Revo | 4 | |
-| Toyota Hiace | 9 | Van |
-| Mercedes-Benz OF | 30 | Bus |
+| Toyota Corolla Altis | 4 | Level 2, 2,200 baht |
+| Honda City | 3 | Level 2 |
+| Isuzu D-Max | 2 | Single cab, level 3 |
+| Toyota Hilux Revo | 4 | Level 3 |
+| Five-seat taxi | 5 | Level 3, 8,500 baht |
+| Toyota Hiace | 9 | Van, level 4 |
+| Mercedes-Benz OF | 30 | Bus, level 5 |
 
 - New profiles own only the free Wave. Existing saves keep their vehicles.
 - Fares pay for the people carried: the first passenger at full fare, each extra at 70 percent.
-- Each vehicle has its own engine set with four parts: start, idle, rev and load.
+- Engine recordings use start, idle, rev and load; the five-seat taxi shares the van’s recordings. Vehicle purchases require the level shown above and sufficient funds; existing vehicles remain available.
 
 ## Garage and switching vehicles
 
@@ -28,7 +29,7 @@
 ## Missions
 
 - Missions come from situations with a real time window (hospital visiting hours, school pickup in the afternoon, a night shift at midnight) and a party size.
-- A job only appears if the current vehicle has at least that many seats: 1 anywhere, 2 needs a D-Max or bigger, 3 needs a City or bigger, 5 and 7 need the van or bus, 12 and 20 need the bus.
+- A job only appears if the current vehicle has at least that many seats: 1 anywhere, 2 needs a D-Max or bigger, 3 needs a City or bigger, 5 needs the five-seat taxi, van or bus; 7 needs the van or bus, 12 and 20 need the bus.
 - Pay scales with the party (base bonus times 1 + 0.7 per extra passenger).
 - A "not yet open" row explains when a destination is closed.
 
