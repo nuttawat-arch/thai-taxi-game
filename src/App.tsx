@@ -373,7 +373,7 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
     }
     if (overlay === 'guide') {
         return { title: 'คู่มือเกมและปุ่มช่วยเหลือ', rows: [
-            { text: 'เริ่มขับและรับงาน', detail: 'Shift T ใส่กุญแจ E ค้างเพื่อสตาร์ท N เปิดแอปรับงาน เลือกออนดิวตี้ แล้วกด Enter รับงาน หากต้องให้ผู้โดยสารลงก่อนถึง ให้จอดรถแล้วเลือกรายการในแอป' },
+            { text: 'เริ่มขับและรับงาน', detail: 'Shift T ใส่หรือถอดกุญแจ E ค้างเพื่อสตาร์ท E อีกครั้งเพื่อดับ N เปิดแอปรับงาน เลือกออนดิวตี้ แล้วกด Enter รับงาน หากต้องให้ผู้โดยสารลงก่อนถึง ให้จอดรถแล้วเลือกรายการในแอป' },
             { text: 'บังคับรถ', detail: 'ลูกศรขึ้นและลงเร่งและเบรก ลูกศรซ้ายและขวาเลี้ยว R ไฟเลี้ยวซ้าย L ไฟเลี้ยวขวา Space แตร B เบรกมือ Page Up และ Page Down เปลี่ยนเกียร์' },
             { text: 'อ่านสถานะและหาเส้นทาง', detail: 'S สถานะรถ F น้ำมัน T เวลา G จีพีเอส I กระเป๋า Y ภารกิจ Shift A ความสำเร็จ A ออโตไพลอต' },
             { text: 'ตั้งค่ารถและค่าโดยสาร', detail: carOf(profile).noDoors ? 'M มิเตอร์ Shift M ตั้งค่าโดยสาร มอเตอร์ไซค์ไม่มีประตู เข็มขัด แอร์ หรือกระจก' : 'M มิเตอร์ Shift M ตั้งค่าโดยสาร D ประตู Shift B เข็มขัด V แอร์ X เพิ่มแอร์ Z ลดแอร์ W กระจก' },
@@ -2275,6 +2275,7 @@ export function App() {
         const state = ignitionState();
         if (state === 'running') { voice.say('กด E ดับเครื่องก่อนถอดกุญแจ', true); return; }
         finishStarterHold();
+        try { audio.ignitionKey(state === 'off'); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
         setVehicle({ ignition: state === 'off' ? 'key' : 'off' }, state === 'off' ? 'ใส่กุญแจแล้ว กด E ค้างเพื่อสตาร์ท' : 'ถอดกุญแจออกแล้ว');
     };
     const startEngine = () => {
@@ -2292,7 +2293,7 @@ export function App() {
             starterTimerRef.current = null;
             if (ignitionState() !== 'key' || phaseRef.current !== 'drive') return;
             setVehicle({ ignition: 'running' }, 'เครื่องติดแล้ว');
-            try { audio.startEngine(false); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
+            try { audio.stopStarter(); audio.startEngine(); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
         }, 850);
     };
 
