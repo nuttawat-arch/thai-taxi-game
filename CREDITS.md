@@ -49,3 +49,16 @@ The game credits OpenStreetMap in its own text.
 - Vite — MIT — https://vitejs.dev/
 - TypeScript — Apache-2.0 — https://www.typescriptlang.org/
 - Firebase (Authentication and Firestore), used through its REST API — https://firebase.google.com/
+
+## Checked-in replacement recordings
+
+- `door-close`: Music Nation — https://pixabay.com/sound-effects/film-special-effects-car-door-shut-297266/ (Pixabay Content License).
+- `door-open`: Music Nation — https://pixabay.com/sound-effects/film-special-effects-car-door-open-297265/ (Pixabay Content License).
+- `ui-close`: Tommaso Motteran — https://pixabay.com/sound-effects/film-special-effects-ui-back-button-sound-effect-soft-menu-navigation-click-644308/ (Pixabay Content License).
+- `ui-error`: Turning Pages — https://pixabay.com/sound-effects/technology-low-ui-error-buzz-608634/ (Pixabay Content License).
+- `ui-move`: Turning Pages — https://pixabay.com/sound-effects/film-special-effects-soft-ui-hover-tick-608625/ (Pixabay Content License).
+- `ui-open`: Chisper — https://pixabay.com/sound-effects/film-special-effects-ui-pop-up-open-634801/ (Pixabay Content License).
+- `ui-select`: freesound_community — https://pixabay.com/sound-effects/film-special-effects-menu-selection-102220/ (Pixabay Content License).
+- `unlock-beep`: arunangshubanerjee — https://pixabay.com/sound-effects/film-special-effects-old-maruti-car-unlock-sound-keyless-entry-beep-327691/ (Pixabay Content License).
+
+The `ui-key-number` slot is currently unmapped; the screen-reader announcement is unchanged.
