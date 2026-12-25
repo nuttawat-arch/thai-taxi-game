@@ -6,7 +6,7 @@ export type Car = { id: string; name: string; price: number; level: number; maxS
 
 // รถเจ็ดแบบที่ขายจริงในไทย เรียงตามลำดับที่ซื้อได้
 export const CARS: Car[] = [
-    { id: 'corolla', name: 'โตโยต้า โคโรลล่า อัลติส', price: 0, level: 1, maxSpeed: 96, comfort: 2, blurb: 'รถซีดานเกียร์อัตโนมัติ คันแรกที่ได้มา เงียบและนุ่มพอใช้', body: 'sedan', kind: 'sedan', seats: 4 },
+    { id: 'corolla', name: 'โตโยต้า โคโรลล่า อัลติส', price: 2200, level: 2, maxSpeed: 96, comfort: 2, blurb: 'รถซีดานเกียร์อัตโนมัติ เงียบและนุ่มพอใช้', body: 'sedan', kind: 'sedan', seats: 4 },
     { id: 'wave', name: 'ฮอนด้า เวฟ', price: 0, level: 1, maxSpeed: 74, comfort: 0, blurb: 'มอเตอร์ไซค์รับจ้าง คล่องตัวที่สุดในซอย แต่รับได้คนเดียวและต้องตกลงราคากัน', body: 'other', kind: 'motorcycle', seats: 1, noDoors: true },
     { id: 'city', name: 'ฮอนด้า ซิตี้', price: 1800, level: 2, maxSpeed: 88, comfort: 1, blurb: 'รถเล็กประหยัดน้ำมัน จอดง่าย กินน้ำมันน้อย', body: 'sedan', kind: 'ecocar', seats: 3 },
     { id: 'dmax', name: 'อีซูซุ ดีแมคซ์', price: 4800, level: 3, maxSpeed: 100, comfort: 1, blurb: 'กระบะตอนเดียว ทนและแรง แต่กระเทือนกว่าซีดาน', body: 'other', kind: 'pickup', seats: 2 },
@@ -87,8 +87,8 @@ export function newProfile(atNode: string): Profile {
         driverName: 'คนขับ',
         level: 1,
         money: 1000,
-        carId: 'corolla',
-        owned: ['corolla', 'wave'],
+        carId: 'wave',
+        owned: ['wave'],
         trips: 0,
         atNode,
         hunger: 80,
