@@ -1,0 +1,51 @@
+name: Build and deploy Pages from source
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Use the source entry point in the build workspace
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const path = 'index.html';
+          let html = readFileSync(path, 'utf8');
+          html = html.replace(/<script[^>]* src="\.\/assets\/[^"]+"[^>]*><\/script>/g, '');
+          html = html.replace(/<link[^>]* href="\.\/assets\/[^"]+"[^>]*>/g, '');
+          if (!html.includes('/src/main.tsx')) {
+            if (!html.includes('</body>')) throw new Error('Missing game HTML body');
+            html = html.replace('</body>', '<script type="module" src="/src/main.tsx"></script></body>');
+          }
+          writeFileSync(path, html);
+          JS
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
