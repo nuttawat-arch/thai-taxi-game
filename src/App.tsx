@@ -1382,7 +1382,7 @@ export function App() {
      */
     const copySave = () => {
         let data = '';
-        try { data = JSON.stringify(profileRef.current); } catch { data = ''; }
+        try { data = JSON.stringify(toRecord(profileRef.current)); } catch { data = ''; }
         if (!data) { voice.say('ส่งออกเซฟไม่สำเร็จ ลองอีกครั้ง', true); shutQuiet(); return; }
         const done = (ok: boolean) => {
             if (ok) voice.say('คัดลอกเซฟไปที่คลิปบอร์ดแล้ว เอาไปวางเก็บไว้ในโน้ตหรือส่งเข้าตัวเองได้เลย', true);
@@ -1398,7 +1398,7 @@ export function App() {
 
     const openSaveTab = () => {
         let data = '';
-        try { data = JSON.stringify(profileRef.current); } catch { data = ''; }
+        try { data = JSON.stringify(toRecord(profileRef.current)); } catch { data = ''; }
         if (!data) { voice.say('ส่งออกเซฟไม่สำเร็จ ลองอีกครั้ง', true); shutQuiet(); return; }
         const stamp = new Date().toISOString().slice(0, 10);
         const name = `ขับรถส่งผู้โดยสาร-เซฟ-${stamp}.json`;
@@ -1428,12 +1428,12 @@ export function App() {
         reader.onload = () => {
             try {
                 const text = String(reader.result || '');
-                const parsed = JSON.parse(text);
-                if (!parsed || typeof parsed.money !== 'number' || typeof parsed.atNode !== 'string' || !Array.isArray(parsed.bag)) {
+                const parsed = applySave(text);
+                if (!parsed.record) {
                     voice.say('ไฟล์นี้ไม่ใช่ไฟล์เซฟของเกมนี้ ยังไม่เปลี่ยนอะไร', true);
                     return;
                 }
-                const merged: Profile = { ...newProfile(parsed.atNode), ...parsed };
+                const merged = parsed.record.profile as Profile;
                 commit(merged);
                 setNameDraft(merged.driverName || '');
                 setHasSave(true);
@@ -3241,8 +3241,15 @@ export function App() {
         startBroadcastPolling(session);
         const loaded = await cloudReadSave(session);
         if (loaded.ok && loaded.value) {
-            const record = loaded.value;
-            const merged: Profile = { ...newProfile(record.profile.atNode), ...record.profile };
+            const parsed = applySave(JSON.stringify(loaded.value));
+            if (!parsed.record) {
+                const line = 'เข้าสู่ระบบแล้ว แต่รูปแบบเซฟบนคลาวด์ไม่ถูกต้อง';
+                setAuthLine(line);
+                voice.say(line, true);
+                setUi((n) => n + 1);
+                return;
+            }
+            const merged = parsed.record.profile as Profile;
             profileRef.current = merged;
             setProfile(merged);
             setHasSave(true);
