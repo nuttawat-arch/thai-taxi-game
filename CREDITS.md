@@ -62,3 +62,9 @@ The game credits OpenStreetMap in its own text.
 - `unlock-beep`: arunangshubanerjee — https://pixabay.com/sound-effects/film-special-effects-old-maruti-car-unlock-sound-keyless-entry-beep-327691/ (Pixabay Content License).
 
 - `ui-key-number`: Foxfire-, “Keyboard - Press down” — https://freesound.org/people/Foxfire-/sounds/570754/ (CC0 1.0). Uses the site's MP3 preview of a single recorded Cherry MX Brown key press. Screen-reader announcements are unchanged.
+
+## Ignition recordings
+- `starter-failed`: Ika.Komura, “Car not starting.wav” — https://freesound.org/people/Ika.Komura/sounds/520773/ (CC0 1.0); plays a short excerpt.
+- `ignition-key-in`: joedeshon, “keys_inserted_into_ignition.wav” — https://freesound.org/people/joedeshon/sounds/117039/ (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+- `ignition-key-out`: joedeshon, “keys_pulled_from_ignition.wav” — https://freesound.org/people/joedeshon/sounds/117040/ (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/).
+- The key recordings are shared across vehicles; engine recordings are selected by vehicle set. The MP3 files use the source previews.
