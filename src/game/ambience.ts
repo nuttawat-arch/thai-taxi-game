@@ -6,10 +6,10 @@
 import { BY_ID, NODES, ROADS, bearing } from './world';
 import { getSample, hasSample, loadSamples } from '../engine/samples';
 import { SAMPLE_IMPORTS } from '../engine/samples.generated';
-import marketUrl from '../engine/audio/market.mp3';
-import hospitalUrl from '../engine/audio/hospital.mp3';
-import storeUrl from '../engine/audio/store.mp3';
-import trafficUrl from '../engine/audio/traffic.mp3';
+import marketUrl from '../../assets/amb-market-C4zl6PF7.mp3';
+import hospitalUrl from '../../assets/amb-hospital-pFJ79lfj.mp3';
+import storeUrl from '../../assets/amb-shop-B4FDDK8p.mp3';
+import trafficUrl from '../../assets/amb-traffic-1FqFg0li.mp3';
 
 const CLIPS: Record<string, string> = {
     airport: '',
