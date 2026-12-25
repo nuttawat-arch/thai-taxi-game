@@ -67,7 +67,7 @@ const GUARD_MS = 1200;
 
 type Overlay = null | 'app' | 'offer' | 'accepted' | 'inventory' | 'shop' | 'gps' | 'fare' | 'done' | 'garage' | 'rest' | 'coffee' | 'drive' | 'fuel' | 'showroom' | 'depot' | 'data' | 'help' | 'debug' | 'achv' | 'qty' | 'park' | 'missions' | 'admin';
 type Trip = { kind: 'pickup' | 'drop' | 'coffee' | 'self'; target: string; par: number; meters: number; charter: boolean; legs: any[] };
-type Job = { story: Story | null; deadline: number; rider: string; riders: number; pickupNode: string; pickupMeters: number; pickupLegs: any[]; dropNode: string | null; dropMeters: number; dropLegs: any[]; pref: string; charter: CharterRoute | null; price: number; gov: boolean; bonus: number };
+type Job = { story: Story | null; deadline: number; rider: string; riders: number; seats?: ReturnType<typeof spatial.seatFor>[]; pickupNode: string; pickupMeters: number; pickupLegs: any[]; dropNode: string | null; dropMeters: number; dropLegs: any[]; pref: string; charter: CharterRoute | null; price: number; gov: boolean; bonus: number };
 type MenuData = { title: string; rows: MenuRow[] };
 
 // แป้นพิมพ์ไทย (เกดมันดี) ใช้แปลงตัวอักษรละตินที่กดให้เป็นตัวไทยตัวแรกของชื่อ
@@ -1942,37 +1942,39 @@ export function App() {
     };
 
     const boardPassenger = (currentJob: Job) => {
+        const car = carOf(profileRef.current);
+        const riders = Math.max(1, Math.trunc(currentJob.riders || 1));
+        if (riders > car.seats) {
+            voice.say('ที่นั่งไม่พอสำหรับผู้โดยสารกลุ่มนี้', true);
+            return;
+        }
+        const seats = Array.from({ length: riders }, (_, i) => spatial.seatFor(i, car.seats));
         const nightNow = isNight(profileRef.current.minutes);
         const target = pickTarget(currentJob.pickupNode, nightNow ? 6000 : 3000, nightNow ? 14000 : 7500);
-        const nextJob: Job = { ...currentJob, dropNode: target.node, dropMeters: target.meters, dropLegs: target.legs };
+        const nextJob: Job = { ...currentJob, seats, dropNode: target.node, dropMeters: target.meters, dropLegs: target.legs };
         jobRef.current = nextJob;
         setJob(nextJob);
         pickupLeftRef.current = 0;
         lateWarnRef.current = false;
-        // ผู้โดยสารเดินเข้ามา เปิดประตูฝั่งซ้าย นั่งลง แล้วปิดประตู ทุกเสียงอยู่ตำแหน่งจริงรอบตัว
-        const seatInfo = spatial.seatFor(0);
-        const seat = seatInfo.spot;
-        const riders = Math.max(1, currentJob.riders || 1);
-        spatial.stepsApproach('left', 4);
-        later(() => {
-            if (!spatial.playAt('door-left', 'door-left-open', 1)) audio.doorMove(true, 'left');
-        }, 1350);
-        later(() => spatial.seatSit(seat, 0.8), 2200);
-        later(() => {
-            if (!spatial.playAt('door-left', 'door-left-close', 1)) audio.doorMove(false, 'left');
-        }, 3050);
-        if (riders > 1) {
-            const second = spatial.seatFor(1);
-            later(() => spatial.seatSit(second.spot, 0.75), 3400);
-        }
-        voice.say(`ประตูเปิด ${currentJob.rider} ขึ้นรถแล้ว นั่ง${seatInfo.label} ไปส่งที่ ${nodeName(target.node)} ไกล ${thaiDistance(target.meters)}`, true);
+        const seatInfo = seats[0];
+        const lastSeatDelay = (riders - 1) * 280;
+        seats.forEach((seat, index) => {
+            const side = seat.x > 0 ? 'right' : 'left';
+            const door = side === 'right' ? 'door-right' : 'door-left';
+            const delay = index * 280;
+            later(() => spatial.stepsApproach(side, 4), delay);
+            if (!car.noDoors) later(() => { spatial.playAt(door, door + '-open', 1); }, delay + 1350);
+            later(() => spatial.seatSit(seat, 0.8), delay + 2050);
+            if (!car.noDoors) later(() => { spatial.playAt(door, door + '-close', 1); }, delay + 2600);
+        });
+        voice.say(`${car.noDoors ? '' : 'ประตูเปิด '}${currentJob.rider} ขึ้นรถแล้ว นั่ง${seatInfo.label} ไปส่งที่ ${nodeName(target.node)} ไกล ${thaiDistance(target.meters)}`, true);
         later(() => voice.say(describePref(currentJob.pref), true), 1800);
         if (autoRef.current) {
             later(() => applyPrefForPassenger(currentJob.pref), 2600);
-            later(() => lockDoors(), 3200);
+            later(() => lockDoors(), lastSeatDelay + 2700);
         }
         if (!profileRef.current.meterOn) later(() => voice.say('มิเตอร์ยังปิดอยู่ เปิดก่อนถึงที่หมาย ไม่งั้นผู้โดยสารไม่ยอมจ่าย', true), 3200);
-        later(() => startTrip(target.legs, 'drop', target.node), 1200);
+        later(() => startTrip(target.legs, 'drop', target.node), lastSeatDelay + 2800);
     };
     boardPassengerRef.current = () => {
         const currentJob = jobRef.current;
