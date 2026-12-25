@@ -10,7 +10,7 @@ import { POLL_INTERVAL_MS, checkAdmin, listBroadcasts, sendBroadcast } from './e
 import { createSaveStorage } from './engine/storage';
 import { applySave, toRecord } from './game/save';
 import { AccountRef, authErrorLine, createAccount, signIn } from './game/auth';
-import { CloudSession, cloudErrorLine, cloudReadSave, cloudSignIn, cloudSignUp, cloudWriteSave } from './engine/firebase';
+import { CloudSession, cloudErrorLine, cloudReadSave, cloudRefresh, cloudSignIn, cloudSignUp, cloudWriteSave } from './engine/firebase';
 import { itemById, shopItems } from './game/items';
 import { gpsRows } from './game/gps';
 import { autopilotStep } from './game/autopilot';
@@ -3073,7 +3073,7 @@ export function App() {
     const startBroadcastPolling = (session: CloudSession) => {
         if (pollRef.current !== null) window.clearInterval(pollRef.current);
         void pollBroadcasts(session);
-        pollRef.current = window.setInterval(() => { void pollBroadcasts(session); }, POLL_INTERVAL_MS);
+        pollRef.current = window.setInterval(() => { const current = sessionRef.current; if (current) void pollBroadcasts(current); }, POLL_INTERVAL_MS);
     };
 
     /** กระทำของผู้ดูแล ทุกอย่างพูดผลลัพธ์ให้ฟัง */
@@ -3121,8 +3121,20 @@ export function App() {
             return;
         }
         const session = result.value;
-        sessionRef.current = session;
         const display = (nickDraft || email).trim();
+        rememberDevice(session, email, display, Date.now() + 45 * 86400000);
+        await acceptSession(session, email, display);
+    };
+
+    const deviceKey = 'thai-taxi-game.device.v1';
+    function rememberDevice(session: CloudSession, email: string, display: string, until: number) {
+        try { localStorage.setItem(deviceKey, JSON.stringify({ uid: session.uid, refresh: session.refreshToken, email, display, until })); } catch { /* private browsing or storage unavailable */ }
+    }
+    function forgetDevice() {
+        try { localStorage.removeItem(deviceKey); } catch { /* storage unavailable */ }
+    }
+    const acceptSession = async (session: CloudSession, email: string, display: string) => {
+        sessionRef.current = session;
         const ref: AccountRef = { id: session.uid, login: email, displayName: display };
         accountRef.current = ref;
         setAccount(ref);
@@ -3156,6 +3168,31 @@ export function App() {
         }
         setUi((n) => n + 1);
     };
+
+    useEffect(() => {
+        let active = true;
+        let refreshing = false;
+        const refresh = async () => {
+            if (refreshing) return;
+            let saved;
+            try { saved = JSON.parse(localStorage.getItem(deviceKey) || 'null'); } catch { forgetDevice(); return; }
+            if (!saved) return;
+            if (typeof saved.until !== 'number' || saved.until <= Date.now() || typeof saved.refresh !== 'string' || typeof saved.uid !== 'string' || typeof saved.email !== 'string' || typeof saved.display !== 'string') { forgetDevice(); return; }
+            const previous = sessionRef.current;
+            if (previous && (previous.uid !== saved.uid || previous.expiresAt > Date.now() / 1000 + 60)) return;
+            refreshing = true;
+            try {
+                const result = await cloudRefresh(saved.refresh);
+                if (!active || sessionRef.current !== previous || !result.ok || result.value.uid !== saved.uid) return;
+                rememberDevice(result.value, saved.email, saved.display, saved.until);
+                if (previous) sessionRef.current = result.value;
+                else await acceptSession(result.value, saved.email, saved.display);
+            } finally { refreshing = false; }
+        };
+        void refresh();
+        const timer = window.setInterval(() => { void refresh(); }, 30000);
+        return () => { active = false; window.clearInterval(timer); };
+    }, []);
 
     /** เริ่มเกมแล้วพาไปจอดที่อู่รถจริง ๆ เพื่อเลือกคันที่จะขับ */
     const startAtGarage = (nextMode: VoiceMode) => {
@@ -3290,7 +3327,8 @@ export function App() {
                         <button type="button" className="taxi-button" aria-label="สร้างบัญชีใหม่ด้วยอีเมลและรหัสผ่านนี้" onClick={() => { void runAuth('create'); }}>สร้างบัญชีใหม่</button>
                     </div>
                     {authLine ? <p aria-live="polite">{authLine}</p> : null}
-                    {account ? <p>{`ลงชื่อไว้แล้วในชื่อ ${account.displayName}`}</p> : null}
+                    {account ? <><p>{`ลงชื่อไว้แล้วในชื่อ ${account.displayName}`}</p><button type="button" className="taxi-button" onClick={() => { forgetDevice(); window.location.reload(); }}>ออกจากระบบและลืมอุปกรณ์นี้</button></> : null}
+                    <p>เบราว์เซอร์นี้จำการเข้าสู่ระบบไว้สูงสุด 45 วัน อย่าใช้บนเครื่องสาธารณะ</p>
                     <div className="taxi-buttons">
                         <button type="button" className="taxi-button" onClick={() => (accountRef.current ? start('tts') : voice.say('เข้าสู่ระบบหรือสร้างบัญชีก่อน แล้วค่อยกดเริ่ม', true))}>เริ่ม ใช้เสียงพูดของเบราว์เซอร์</button>
                         <button type="button" className="taxi-button" onClick={() => (accountRef.current ? start('sr') : voice.say('เข้าสู่ระบบหรือสร้างบัญชีก่อน แล้วค่อยกดเริ่ม', true))}>เริ่ม ให้โปรแกรมอ่านหน้าจออ่าน</button>
