@@ -269,7 +269,7 @@ export function setEngine(carId) {
     }).catch(() => {
       engineFileFailed = true;
       // ไฟล์ใช้ไม่ได้จริง ๆ ค่อยใช้เสียงสังเคราะห์แทน ไม่งั้นเครื่องจะเงียบ
-      if (running && ctx && !engineSampleSrc) startSynthEngine(ctx);
+      // A missing real recording must not trigger synthesised engine audio.
     });
   }
   function startEngineFile(c) {
@@ -333,7 +333,7 @@ export function setEngine(carId) {
     revFilter = null;
     revGain = null;
   }
-  export function startEngine() {
+  export function startEngine(playStart = true) {
     const c = ensure();
     if (!c || !master || running) return;
     running = true;
@@ -342,11 +342,11 @@ export function setEngine(carId) {
     const loaded = getSample('engine-base' as any);
     if (loaded && loaded.buffer) engineSample = loaded.buffer;
     loadEngineSample(c);
-    startRevLayer(c);
+
     // มีชุดเสียงเครื่องยนต์แบบหลายชั้นแล้ว ใช้ชุดนั้น ไม่ใช้ไฟล์ลูปเดี่ยวเดิม
     if (typeof document !== "undefined") document.documentElement.dataset.engineSet = engineSet;
     if (hasSample(engineSlotName('start')) || hasSample(engineSlotName('idle'))) {
-      playEngineStart(c);
+      if (playStart) playEngineStart(c);
       startEngineRig(c);
       if (typeof document !== "undefined") document.documentElement.dataset.engineSource = "file";
       return;
@@ -357,7 +357,7 @@ export function setEngine(carId) {
     }
     // มีไฟล์ของเขาในชุดบิลด์แล้ว รอไฟล์นั้นอย่างเดียว ไม่เริ่มเสียงสังเคราะห์เลย
     if (hasFile('engine-base') && !engineFileFailed) return;
-    startSynthEngine(c);
+
   }
   function startSynthEngine(c) {
     if (!c || !master || engineOsc || engineSampleSrc) return;
@@ -403,6 +403,8 @@ export function setEngine(carId) {
     if (!c || !running) return;
     running = false;
     stopRevLayer();
+    stopStarter();
+    stopEngineLayers();
     if (engineSampleSrc) {
       try {
         engineSampleSrc.stop();
@@ -1032,6 +1034,19 @@ function startEngineRig(c) {
 }
 
 /** ติดเครื่อง: เล่นเสียงสตาร์ทครั้งเดียว แล้วส่งต่อให้รอบเดินเบา */
+export function stopStarter() {
+    if (!engineStartSrc) return;
+    try { engineStartSrc.stop(); } catch { /* already ended */ }
+    engineStartSrc = null;
+}
+
+export function beginStarter() {
+    const c = ensure();
+    if (!c || !master) return;
+    stopStarter();
+    playEngineStart(c);
+}
+
 function playEngineStart(c) {
     const startSample = getSampleSafe(engineSlotName('start'));
     if (!startSample) return false;
