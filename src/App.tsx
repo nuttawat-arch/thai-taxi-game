@@ -214,6 +214,7 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
                     detail: 'กด Enter เพื่อฟังว่าปลดล็อกอะไรไปแล้วบ้าง และเหลืออะไรอีก',
                 },
                 ...resumeRow,
+                ...(job?.dropNode ? [{ key: 'dropEarly', text: 'ขอให้ผู้โดยสารลงจากรถก่อนถึงปลายทาง', detail: 'จอดรถก่อน กด Enter เพื่อจบงานโดยไม่คิดค่าโดยสาร' }] : []),
             ].map((row, index) => ({ ...row, text: `${thaiNumber(index + 1)} ${rowName(row.text)}` })),
         };
     }
@@ -372,7 +373,7 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
     }
     if (overlay === 'guide') {
         return { title: 'คู่มือเกมและปุ่มช่วยเหลือ', rows: [
-            { text: 'เริ่มขับและรับงาน', detail: 'Shift T ใส่กุญแจ E ค้างเพื่อสตาร์ท N เปิดแอปรับงาน เลือกออนดิวตี้ แล้วกด Enter รับงาน' },
+            { text: 'เริ่มขับและรับงาน', detail: 'Shift T ใส่กุญแจ E ค้างเพื่อสตาร์ท N เปิดแอปรับงาน เลือกออนดิวตี้ แล้วกด Enter รับงาน หากต้องให้ผู้โดยสารลงก่อนถึง ให้จอดรถแล้วเลือกรายการในแอป' },
             { text: 'บังคับรถ', detail: 'ลูกศรขึ้นและลงเร่งและเบรก ลูกศรซ้ายและขวาเลี้ยว R ไฟเลี้ยวซ้าย L ไฟเลี้ยวขวา Space แตร B เบรกมือ Page Up และ Page Down เปลี่ยนเกียร์' },
             { text: 'อ่านสถานะและหาเส้นทาง', detail: 'S สถานะรถ F น้ำมัน T เวลา G จีพีเอส I กระเป๋า Y ภารกิจ Shift A ความสำเร็จ A ออโตไพลอต' },
             { text: 'ตั้งค่ารถและค่าโดยสาร', detail: carOf(profile).noDoors ? 'M มิเตอร์ Shift M ตั้งค่าโดยสาร มอเตอร์ไซค์ไม่มีประตู เข็มขัด แอร์ หรือกระจก' : 'M มิเตอร์ Shift M ตั้งค่าโดยสาร D ประตู Shift B เข็มขัด V แอร์ X เพิ่มแอร์ Z ลดแอร์ W กระจก' },
@@ -1975,6 +1976,32 @@ export function App() {
         }, 2500);
     };
 
+    const dropPassengerEarly = () => {
+        const passenger = jobRef.current;
+        if (!passenger?.dropNode) return;
+        if ((driveRef.current?.speed ?? 0) > 0.5) {
+            closeMenu();
+            voice.say('จอดรถให้สนิทก่อนขอให้ผู้โดยสารลง', true);
+            return;
+        }
+        autoRef.current = false;
+        setAuto(false);
+        jobRef.current = null;
+        setJob(null);
+        tripRef.current = null;
+        setTrip(null);
+        driveRef.current = null;
+        queuedRef.current = null;
+        setQueued(null);
+        offerRef.current = null;
+        setOffer(null);
+        pickupLeftRef.current = 0;
+        queuedLeftRef.current = 0;
+        pendingBoardRef.current = false;
+        shutQuiet();
+        voice.say(`${passenger.rider} ลงรถแล้ว ยกเลิกเที่ยวนี้โดยไม่คิดค่าโดยสาร`, true);
+    };
+
     const boardPassenger = (currentJob: Job) => {
         const car = carOf(profileRef.current);
         const riders = Math.max(1, Math.trunc(currentJob.riders || 1));
@@ -2681,6 +2708,7 @@ export function App() {
             if (selected === 'data') { openMenu('data'); return; }
             if (selected === 'achv') { openMenu('achv'); return; }
             if (selected === 'resume') { resumeJob(); return; }
+            if (selected === 'dropEarly') { dropPassengerEarly(); return; }
             if (selected === 'admin' && isAdmin) { openMenu('admin'); return; }
             closeMenu();
             return;
