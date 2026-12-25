@@ -199,6 +199,8 @@ import url_unlock from '../../assets/unlock-BScqSDwo.mp3';
 import url_vending_can from '../../assets/vending-can-5eMfgYAh.mp3';
 import url_vending_coin from '../../assets/vending-coin-32a_ZOBO.mp3';
 
+import url_ui_key_number from './audio/samples/ui-key-number.mp3';
+
 export const SAMPLE_IMPORTS: Partial<Record<SampleSlot, string>> = {
     'achievement-complete': url_achievement_complete,
     'aircraft-flyover': url_aircraft_flyover,
@@ -291,6 +293,7 @@ export const SAMPLE_IMPORTS: Partial<Record<SampleSlot, string>> = {
     'ui-open': url_ui_open,
     'ui-purchase': url_ui_purchase,
     'ui-select': url_ui_select,
+    'ui-key-number': url_ui_key_number,
     'unlock-beep': url_unlock_beep,
     'unlock-clunk': url_unlock_clunk,
     'unlock-heavy': url_unlock_heavy,
