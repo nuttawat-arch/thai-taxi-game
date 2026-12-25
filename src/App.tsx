@@ -357,7 +357,7 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
             return {
                 text: `${thaiNumber(index + 1)} ${car.name} ${have ? 'มีอยู่แล้ว' : `ราคา ${thaiBaht(car.price)}`}`,
                 key: car.id,
-                detail: `${car.blurb} รับผู้โดยสารได้ ${thaiNumber(car.seats)} คน ความเร็วสูงสุด ${thaiSpeed(car.maxSpeed)} กิโลเมตรต่อชั่วโมง ความสบาย ${thaiNumber(car.comfort)} ระดับ เงินในกระเป๋า ${thaiBaht(profile.money)}${have ? ' คันนี้อยู่ในมือคุณแล้ว สลับไปขับได้ที่เมนูสลับคันรถ' : ''}`,
+                detail: `${car.blurb} รับผู้โดยสารได้ ${thaiNumber(car.seats)} คน ความเร็วสูงสุด ${thaiSpeed(car.maxSpeed)} กิโลเมตรต่อชั่วโมง ความสบาย ${thaiNumber(car.comfort)} ระดับ เงินในกระเป๋า ${thaiBaht(profile.money)}${have ? ' คันนี้อยู่ในมือคุณแล้ว สลับไปขับได้ที่เมนูสลับคันรถ' : ` ต้องถึงระดับ ${thaiNumber(car.level)} ถึงจะซื้อได้${profile.level < car.level ? ' รถคันนี้ยังล็อกอยู่' : ''}`}`,
             };
         });
         rows.push({ text: `${thaiNumber(rows.length + 1)} ออกจากโชว์รูม`, detail: 'กด Enter หรือ Escape เพื่อออก' });
@@ -1322,6 +1322,10 @@ export function App() {
         }
         if (current.carId === id) {
             voice.say('คุณใช้รถคันนี้อยู่แล้ว', true);
+            return;
+        }
+        if (current.level < car.level) {
+            voice.say(`ยังซื้อ ${car.name} ไม่ได้ ต้องทำเที่ยวและภารกิจเพื่อขึ้นถึงระดับ ${thaiNumber(car.level)} ก่อน`, true);
             return;
         }
         if (current.money < car.price) {
