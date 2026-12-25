@@ -2050,6 +2050,7 @@ export function App() {
         }
         if (isBike()) later(() => spatial.motorcycleDismount(), 0);
         autoRef.current = false;
+        autoWantedRef.current = false;
         setAuto(false);
         jobRef.current = null;
         setJob(null);
@@ -2098,7 +2099,7 @@ export function App() {
         later(() => voice.say(describePref(currentJob.pref, carOf(profileRef.current).noDoors), true), 1800);
         if (autoRef.current) {
             later(() => applyPrefForPassenger(currentJob.pref), 2600);
-            later(() => lockDoors(), lastSeatDelay + 2700);
+            if (!car.noDoors) later(() => { if (autoRef.current && jobRef.current === nextJob) lockDoors(); }, lastSeatDelay + 2700);
         }
         if (!profileRef.current.meterOn) later(() => voice.say('มิเตอร์ยังปิดอยู่ เปิดก่อนถึงที่หมาย ไม่งั้นผู้โดยสารไม่ยอมจ่าย', true), 3200);
         save(profileRef.current, true);
@@ -2285,8 +2286,10 @@ export function App() {
     };
 
     const toggleAuto = () => {
-        if (!requireEngine('ใช้ออโตไพลอต')) return;
-        if (autoRef.current) {
+        if (autoRef.current || autoWantedRef.current) {
+            autoWantedRef.current = false;
+            finishStarterHold();
+            driveRef.current?.release();
             autoRef.current = false;
             setAuto(false);
             voice.say('ปิดออโตไพลอต ขับเองแล้ว', true);
@@ -2298,13 +2301,14 @@ export function App() {
         }
         if (!driveRef.current) {
             autoWantedRef.current = true;
+            autoRef.current = true;
             setAuto(true);
             voice.say(carOf(profileRef.current).noDoors ? 'ออโตไพลอตพร้อมแล้ว จะช่วยขับเมื่อเริ่มเดินทาง' : 'ออโตไพลอตพร้อมแล้ว รับงานเมื่อไรจะจัดรถให้ทั้งชุด ทั้งประตู เข็มขัด เบรกมือ และแอร์', true);
             return;
         }
         autoRef.current = true;
-        if (profileRef.current.handbrake) setHandbrake(false, true);
-        if (!carOf(profileRef.current).noDoors && !profileRef.current.seatbelt) toggleSeatbelt();
+        if (profileRef.current.handbrake) vehicleCommands.releaseBrake();
+        if (!carOf(profileRef.current).noDoors && !profileRef.current.seatbelt) vehicleCommands.belt();
         setAuto(true);
         voice.say(carOf(profileRef.current).noDoors ? 'ออโตไพลอตเปิด ขับให้แล้ว' : 'ออโตไพลอตเปิด ขับให้แล้ว และจะจัดแอร์กับหน้าต่างให้ตรงใจผู้โดยสารด้วย', true);
         const currentJob = jobRef.current;
@@ -2844,6 +2848,19 @@ export function App() {
 
     const modeRef = useRef<VoiceMode>('sr');
 
+    const vehicleCommands = {
+        key: toggleIgnition,
+        engine: startEngine,
+        engineRelease: finishStarterHold,
+        releaseBrake: () => setHandbrake(false),
+        belt: toggleSeatbelt,
+        meter: toggleMeter,
+        location: readLocation,
+        status: readStatus,
+        driverWindow: () => { if (profileRef.current.carId === 'taxi5') toggleWindow(); },
+        busDoor: () => { if (profileRef.current.carId === 'ofbus') toggleDoors(); },
+    };
+
     const handleKey = (e: KeyboardEvent): boolean => {
         const code = e.code;
         if (code === 'KeyH' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
@@ -2856,16 +2873,16 @@ export function App() {
             togglePause();
             return true;
         }
-        if (phaseRef.current === 'drive' && code === 'KeyT' && e.shiftKey) { if (!e.repeat) toggleIgnition(); return true; }
-        if (phaseRef.current === 'drive' && code === 'KeyE' && !e.shiftKey) {
-            if (!e.repeat) startEngine();
+        if (phaseRef.current === 'drive' && e.shiftKey && code === 'KeyT') { if (!e.repeat) vehicleCommands.key(); return true; }
+        if (phaseRef.current === 'drive' && !e.shiftKey && code === 'KeyE') {
+            if (!e.repeat) {
+                if (ignitionState() === 'running' && autoRef.current) toggleAuto();
+                vehicleCommands.engine();
+            }
             return true;
         }
         if (phaseRef.current === 'drive' && e.shiftKey && (code === 'KeyQ' || code === 'KeyE')) {
-            if (e.repeat) return true;
-            const id = carOf(profileRef.current).id;
-            if (id === 'taxi5' && code === 'KeyQ') toggleWindow();
-            if (id === 'ofbus' && code === 'KeyE') toggleDoors();
+            if (!e.repeat) (code === 'KeyQ' ? vehicleCommands.driverWindow : vehicleCommands.busDoor)();
             return true;
         }
         const which = overlayRef.current;
@@ -2949,8 +2966,8 @@ export function App() {
         if (code === 'ArrowDown') { if (drive) drive.brake(); return true; }
         if (code === 'ArrowLeft') { if (drive) drive.turn('left'); return true; }
         if (code === 'ArrowRight') { if (drive) drive.turn('right'); return true; }
-        if (code === 'KeyC' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) { if (!e.repeat) readLocation(); return true; }
-        if (code === 'KeyS') { readStatus(); return true; }
+        if (code === 'KeyC' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) { if (!e.repeat) vehicleCommands.location(); return true; }
+        if (code === 'KeyS') { vehicleCommands.status(); return true; }
         if (code === 'KeyF') { fuelReport(); return true; }
         if (code === 'Space') { honk(); return true; }
         if (code === 'Enter' || code === 'NumpadEnter') {
@@ -2972,7 +2989,7 @@ export function App() {
         if (code === 'KeyA' && e.shiftKey) { openMenu('achv'); return true; }
         if (code === 'KeyA') { toggleAuto(); return true; }
         if (code === 'KeyM' && e.shiftKey) { openFareSetting(); return true; }
-        if (code === 'KeyM') { toggleMeter(); return true; }
+        if (code === 'KeyM') { vehicleCommands.meter(); return true; }
         if (isBike() && (['KeyV', 'KeyX', 'KeyZ', 'KeyW', 'KeyD'].includes(code) || (code === 'KeyB' && e.shiftKey))) return true;
         if (code === 'KeyV') { toggleAc(); return true; }
         if (code === 'KeyX') { changeAc(1); return true; }
@@ -3010,7 +3027,7 @@ export function App() {
             }
         };
         const up = (e: KeyboardEvent) => {
-            if (e.code === 'KeyE') { finishStarterHold(); return; }
+            if (e.code === 'KeyE') { vehicleCommands.engineRelease(); return; }
             if (e.code !== 'ArrowUp') return;
             if (phaseRef.current !== 'drive' || overlayRef.current) return;
             const drive = driveRef.current;
@@ -3105,7 +3122,15 @@ export function App() {
                 return;
             }
             if (autoRef.current) {
-                try { autopilotStep(drive); } catch { /* ขับเองต่อได้ */ }
+                try {
+                    const p = profileRef.current;
+                    if (p.ignition === 'off') vehicleCommands.key();
+                    else if (p.ignition === 'key') vehicleCommands.engine();
+                    else if (p.handbrake) vehicleCommands.releaseBrake();
+                    else if (!carOf(p).noDoors && !p.seatbelt) vehicleCommands.belt();
+                    else if (tripRef.current?.kind === 'drop' && !p.meterOn) vehicleCommands.meter();
+                    else autopilotStep(drive);
+                } catch { /* ขับเองต่อได้ */ }
             }
             drive.update(dt);
             // น้ำมันลดตามระยะทางจริงระหว่างขับ อัตราเดิมคือ 0.8 เปอร์เซ็นต์ต่อกิโลเมตร
