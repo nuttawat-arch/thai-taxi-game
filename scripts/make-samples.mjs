@@ -1,6 +1,6 @@
 // สคริปต์สร้าง manifest ของไฟล์เสียงที่ผู้ใช้ส่งมา
 // วิธีใช้: วางไฟล์ใน src/engine/audio/samples/ แล้วรัน  node scripts/make-samples.mjs
-import { readdirSync, writeFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
 
 const DIR = 'src/engine/audio/samples';
@@ -95,6 +95,8 @@ const SLOTS = [
     'vending-can',
     'amb-garage',
     'amb-welding',
+    'seat-sit',
+    'step-approach',
     'ui-key-number',
     'ui-purchase',
     'ui-move',
@@ -116,6 +118,9 @@ try {
     files = [];
 }
 
+const previous = readFileSync(OUT, 'utf8');
+const urls = new Map([...previous.matchAll(/^import (\w+) from '([^']+)';$/gm)].map((m) => [m[1], m[2]]));
+const retained = new Map([...previous.matchAll(/^    '([^']+)': (\w+),$/gm)].map((m) => [m[1], urls.get(m[2])]));
 const found = new Map();
 for (const file of files) {
     const ext = extname(file).toLowerCase();
@@ -129,6 +134,11 @@ for (const file of files) {
     if (!prev || prev.size < size) found.set(slot, { file, size });
 }
 
+for (const [slot, path] of retained) {
+    if (!path || !SLOTS.includes(slot) || found.has(slot)) continue;
+    found.set(slot, { path, size: statSync(join('src/engine', path)).size });
+}
+
 const lines = [];
 lines.push('// ไฟล์นี้สร้างโดย scripts/make-samples.mjs ห้ามแก้ด้วยมือ');
 lines.push('// วางไฟล์เสียงใน src/engine/audio/samples/ แล้วรันสคริปต์ใหม่');
@@ -138,7 +148,7 @@ lines[lines.length - 1] += ';';
 lines.push('');
 for (const [slot, info] of found) {
     const varName = 'url_' + slot.replace(/-/g, '_');
-    lines.push(`import ${varName} from './audio/samples/${info.file}';`);
+    lines.push(`import ${varName} from '${info.path ?? './audio/samples/' + info.file}';`);
 }
 lines.push('');
 lines.push('export const SAMPLE_IMPORTS: Partial<Record<SampleSlot, string>> = {');
@@ -155,5 +165,5 @@ writeFileSync(OUT, lines.join('\n'));
 console.log(`samples: ${found.size} of ${SLOTS.length} slots -> ${OUT}`);
 for (const slot of SLOTS) {
     const info = found.get(slot);
-    console.log(`  ${slot}: ${info ? `${info.file} (${Math.round(info.size / 1024)} KB)` : 'ยังไม่มี ใช้เสียงสังเคราะห์แทน'}`);
+    console.log(`  ${slot}: ${info ? `${info.file ?? info.path} (${Math.round(info.size / 1024)} KB)` : 'ยังไม่มีไฟล์บันทึก'}`);
 }
