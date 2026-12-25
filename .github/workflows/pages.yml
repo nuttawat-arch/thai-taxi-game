@@ -19,6 +19,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - name: Verify a missing import fails the gate
+        run: |
+          probe=src/__missing_import_probe__.ts
+          if test -e "$probe"; then exit 1; fi
+          trap 'rm -f "$probe"' EXIT
+          printf '%s\n' "import './__missing_import_fixture__.mp3';" > "$probe"
+          if npm run check > /tmp/import-check.txt 2>&1; then
+            echo 'Import gate accepted a missing file' >&2
+            exit 1
+          fi
+          grep -F 'ไม่พบไฟล์ที่ import จาก ./__missing_import_fixture__.mp3' /tmp/import-check.txt
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:
