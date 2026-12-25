@@ -3,7 +3,7 @@ import { Closing, FileCard, Group, Header, useLocalState } from './host';
 import { Drive } from './game/drive';
 import { BY_ID, NODES, applyOsmGraph, bearing, nearestCoffee, nodeName, pickTarget, randomNode, route, routeMeters } from './game/world';
 import { CARS, Profile, REGULAR_AFTER, afterRide, afterTrip, carOf, groupMultiplier, isNight, maxSpeed, needsNote, newProfile, pickRiders, regularOf, thaiClock, trustLine, withReview, withTrust } from './game/profile';
-import { UPGRADES, acPower, fuelPerKm, levelOf, newUpgrades, seatBonus, smoothBonus, upgradeLine } from './game/upgrades';
+import { UPGRADES, acPower, levelOf, newUpgrades, seatBonus, smoothBonus, upgradeLine } from './game/upgrades';
 import { soundSourceReport } from './engine/samples';
 import { noteAction } from './engine/errors';
 import { POLL_INTERVAL_MS, checkAdmin, listBroadcasts, sendBroadcast } from './engine/broadcast';
@@ -763,11 +763,16 @@ export function App() {
             elapsed: elapsedRef.current, clock: clockAccRef.current, pickup: pickupLeftRef.current, pendingBoard: pendingBoardRef.current,
             queuedLeft: queuedLeftRef.current, slow: slowRef.current, smooth: smoothRef.current, fuelAcc: fuelAccRef.current, fuelTick: fuelTickRef.current } } as Profile);
     };
-    const save = useCallback((next: Profile, immediate = false) => {
+    const settlementKey = (uid: string) => SAVE_KEY + ':settled:' + uid;
+    const save = useCallback((next: Profile, immediate = false, settlement = false) => {
         // เขียนเซฟขึ้นคลาวด์แบบหน่วง ถ้าล้มเหลวเซฟในหน่วยความจำยังอยู่ครบและพูดให้รู้
         const session = sessionRef.current;
         if (!session) return;
         const record = JSON.parse(JSON.stringify(capture(next)));
+        if (settlement) {
+            try { localStorage.setItem(settlementKey(session.uid), JSON.stringify(record)); } catch { /* ยังลองบันทึกคลาวด์ต่อ */ }
+            document.documentElement.dataset.settlementSave = 'pending';
+        }
         if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
         const enqueue = () => {
             saveTimerRef.current = null;
@@ -776,6 +781,14 @@ export function App() {
                 if (!currentSession || currentSession.uid !== session.uid) return;
                 const result = await cloudWriteSave(currentSession, record);
                 if (result.ok) {
+                    if (settlement) {
+                        try {
+                            const pending = JSON.parse(localStorage.getItem(settlementKey(session.uid)) || 'null');
+                            if (pending?.savedAt === record.savedAt) localStorage.removeItem(settlementKey(session.uid));
+                        } catch { /* การเขียนคลาวด์สำเร็จแล้ว */ }
+                        document.documentElement.dataset.settlementSave = 'ok';
+                        voice.say('บันทึกผลเที่ยวขึ้นคลาวด์แล้ว', true);
+                    }
                     saveWarnedRef.current = false;
                     if (typeof document !== 'undefined') document.documentElement.dataset.cloudSave = 'ok';
                     return;
@@ -784,6 +797,7 @@ export function App() {
                     document.documentElement.dataset.cloudSave = 'fail';
                     document.documentElement.dataset.saveError = result.error;
                 }
+                if (settlement) document.documentElement.dataset.settlementSave = 'fail';
                 if (!saveWarnedRef.current) {
                     saveWarnedRef.current = true;
                     voice.say(`บันทึกขึ้นคลาวด์ไม่สำเร็จ ${cloudErrorLine(result.error)} เกมยังเล่นต่อได้ แต่เซฟล่าสุดยังไม่ขึ้นคลาวด์`, true);
@@ -1481,7 +1495,19 @@ export function App() {
                     voice.say('ไฟล์นี้ไม่ใช่ไฟล์เซฟของเกมนี้ ยังไม่เปลี่ยนอะไร', true);
                     return;
                 }
-                const merged = parsed.record.profile as Profile;
+                let chosen = parsed.record;
+            let recovered = false;
+            try {
+                const key = settlementKey(session.uid);
+                const pending = applySave(localStorage.getItem(key) || '').record;
+                if (pending && pending.profile.trips > chosen.profile.trips && Date.parse(pending.savedAt) >= Date.parse(chosen.savedAt)) {
+                    chosen = pending;
+                    recovered = true;
+                } else if (pending && chosen.profile.trips >= pending.profile.trips) {
+                    localStorage.removeItem(key);
+                }
+            } catch { /* ใช้เซฟคลาวด์เดิม */ }
+            const merged = chosen.profile as Profile;
                 resumeRef.current = (merged as any).resume ?? null;
                 if (resumeRef.current && phaseRef.current === 'drive') {
                     voice.say('กลับไปหน้าเริ่มเกมก่อนนำเข้าเซฟที่มีเที่ยวค้าง', true);
@@ -1905,11 +1931,6 @@ export function App() {
             total += currentJob.bonus;
             parts.push(`ค่าตอบแทนงานราชการ ${thaiBaht(currentJob.bonus)}`);
         }
-        const fuel = Math.round(km * fuelPerKm(current.upgrades));
-        if (fuel > 0) {
-            total = Math.max(0, total - fuel);
-            parts.push(`หักค่าน้ำมัน ${thaiBaht(fuel)}`);
-        }
         // ตัดสินผลของงานที่มีเรื่องราว ตามเงื่อนไขของแต่ละงาน
         let storyMoney = 0;
         let storyTrust = 0;
@@ -2005,7 +2026,7 @@ export function App() {
         offerRef.current = null;
         setOffer(null);
         commit(settled);
-        save(settled, true);
+        save(settled, true, true);
         try { audio.cash(); } catch { /* เสียงไม่ควรทำให้การปิดงานล้มเหลว */ }
         // บรรทัดความไว้ใจต้องมาหลังจากคำนวณ reviewed แล้ว ไม่งั้นจะอ้างตัวแปรก่อนประกาศ
         parts.push(`ความไว้ใจตอนนี้ ${thaiNumber(reviewed.trust)} จากหนึ่งร้อย ${trustLine(reviewed)}`);
@@ -3358,6 +3379,7 @@ export function App() {
             const line = `เข้าสู่ระบบแล้ว ยินดีต้อนรับ ${display} เซฟบนคลาวด์มีเงิน ${thaiBaht(merged.money)} ระดับ ${thaiNumber(merged.level)} เที่ยว ${thaiNumber(merged.trips)} ครั้ง`;
             setAuthLine(line);
             voice.say(line, true);
+            if (recovered) save(merged, true, true);
         } else if (!loaded.ok) {
             const line = `เข้าสู่ระบบแล้ว แต่ยังอ่านเซฟบนคลาวด์ไม่ได้ ${cloudErrorLine(loaded.error)} เริ่มเล่นใหม่ก่อนได้`;
             setAuthLine(line);
