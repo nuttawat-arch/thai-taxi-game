@@ -11,6 +11,7 @@ export const CARS: Car[] = [
     { id: 'city', name: 'ฮอนด้า ซิตี้', price: 1800, level: 2, maxSpeed: 88, comfort: 1, blurb: 'รถเล็กประหยัดน้ำมัน จอดง่าย กินน้ำมันน้อย', body: 'sedan', kind: 'ecocar', seats: 3 },
     { id: 'dmax', name: 'อีซูซุ ดีแมคซ์', price: 4800, level: 3, maxSpeed: 100, comfort: 1, blurb: 'กระบะตอนเดียว ทนและแรง แต่กระเทือนกว่าซีดาน', body: 'other', kind: 'pickup', seats: 2 },
     { id: 'revo', name: 'โตโยต้า ไฮลักซ์ รีโว', price: 6400, level: 3, maxSpeed: 104, comfort: 2, blurb: 'กระบะยกสูง นั่งสบายขึ้น มองเห็นถนนไกลขึ้น', body: 'other', kind: 'pickup-high', seats: 4 },
+    { id: 'taxi5', name: 'แท็กซี่ห้าที่นั่ง', price: 8500, level: 3, maxSpeed: 92, comfort: 3, blurb: 'แท็กซี่ขนาดใหญ่ รับผู้โดยสารห้าคน เหมาะกับงานรับส่งแบบกลุ่ม', body: 'other', kind: 'van', seats: 5 },
     { id: 'hiace', name: 'โตโยต้า ไฮเอซ', price: 11000, level: 4, maxSpeed: 92, comfort: 3, blurb: 'รถตู้โดยสาร นั่งได้หลายคน ผู้โดยสารชอบเวลามากันเป็นกลุ่ม', body: 'other', kind: 'van', seats: 9 },
     { id: 'ofbus', name: 'เมอร์เซเดส-เบนซ์ โอเอฟ', price: 26000, level: 5, maxSpeed: 80, comfort: 3, blurb: 'รถบัสโดยสาร คันใหญ่ที่สุด รับคนได้มาก แต่ช้าและเลี้ยวยาก', body: 'other', kind: 'bus', seats: 30 },
 ];
