@@ -372,7 +372,7 @@ function buildMenu(overlay: Overlay, profile: Profile, job: Job | null, trip: Tr
     }
     if (overlay === 'guide') {
         return { title: 'คู่มือเกมและปุ่มช่วยเหลือ', rows: [
-            { text: 'เริ่มขับและรับงาน', detail: 'Shift T ใส่กุญแจ Enter สตาร์ท N เปิดแอปรับงาน เลือกออนดิวตี้ แล้วกด Enter รับงาน' },
+            { text: 'เริ่มขับและรับงาน', detail: 'Shift T ใส่กุญแจ E ค้างเพื่อสตาร์ท N เปิดแอปรับงาน เลือกออนดิวตี้ แล้วกด Enter รับงาน' },
             { text: 'บังคับรถ', detail: 'ลูกศรขึ้นและลงเร่งและเบรก ลูกศรซ้ายและขวาเลี้ยว R ไฟเลี้ยวซ้าย L ไฟเลี้ยวขวา Space แตร B เบรกมือ Page Up และ Page Down เปลี่ยนเกียร์' },
             { text: 'อ่านสถานะและหาเส้นทาง', detail: 'S สถานะรถ F น้ำมัน T เวลา G จีพีเอส I กระเป๋า Y ภารกิจ Shift A ความสำเร็จ A ออโตไพลอต' },
             { text: 'ตั้งค่ารถและค่าโดยสาร', detail: carOf(profile).noDoors ? 'M มิเตอร์ Shift M ตั้งค่าโดยสาร มอเตอร์ไซค์ไม่มีประตู เข็มขัด แอร์ หรือกระจก' : 'M มิเตอร์ Shift M ตั้งค่าโดยสาร D ประตู Shift B เข็มขัด V แอร์ X เพิ่มแอร์ Z ลดแอร์ W กระจก' },
@@ -652,6 +652,7 @@ export function App() {
     const [polite, setPolite] = useState('');
     const [, setUi] = useState(0);
 
+    const starterTimerRef = useRef<number | null>(null);
     const appRef = useRef<HTMLDivElement | null>(null);
     const fileRef = useRef<HTMLInputElement | null>(null);
     // เซฟทั้งหมดผ่านที่เก็บเดียว อีกวันสลับไปคลาวด์ได้โดยไม่ต้องแก้เกม
@@ -1468,7 +1469,7 @@ export function App() {
         try {
             audio.setEngine(id);
         } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
-        voice.say(`ออกรถ ${car.name} แล้ว รับผู้โดยสารได้ ${thaiNumber(car.seats)} คน ${car.blurb} กด Shift T ใส่กุญแจ แล้วกด Enter สตาร์ทเครื่อง`, true);
+        voice.say(`ออกรถ ${car.name} แล้ว รับผู้โดยสารได้ ${thaiNumber(car.seats)} คน ${car.blurb} กด Shift T ใส่กุญแจ แล้วกด E ค้างเพื่อสตาร์ท`, true);
         shut();
     };
 
@@ -2231,30 +2232,41 @@ export function App() {
     const requireEngine = (what: string): boolean => {
         const state = ignitionState();
         if (state === 'running') return true;
-        if (state === 'key') voice.say(`สตาร์ทเครื่องก่อน กด Enter เพื่อสตาร์ท แล้วค่อย${what}`, true);
-        else voice.say(`ใส่กุญแจก่อน กด Shift T ใส่กุญแจ แล้วกด Enter สตาร์ทเครื่อง แล้วค่อย${what}`, true);
+        if (state === 'key') voice.say(`สตาร์ทเครื่องก่อน กด E ค้างเพื่อสตาร์ท แล้วค่อย${what}`, true);
+        else voice.say(`ใส่กุญแจก่อน กด Shift T ใส่กุญแจ แล้วกด E ค้างเพื่อสตาร์ท แล้วค่อย${what}`, true);
         return false;
     };
 
+    const finishStarterHold = () => {
+        if (starterTimerRef.current === null) return;
+        window.clearTimeout(starterTimerRef.current);
+        starterTimerRef.current = null;
+        try { audio.stopStarter(); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
+        voice.say('เครื่องยังไม่ติด กด E ค้างเพื่อสตาร์ท', true);
+    };
     const toggleIgnition = () => {
         const state = ignitionState();
-        if (state === 'off') {
-            setVehicle({ ignition: 'key' }, 'ใส่กุญแจแล้ว กด Enter เพื่อสตาร์ทเครื่อง');
-            return;
-        }
+        if (state === 'running') { voice.say('กด E ดับเครื่องก่อนถอดกุญแจ', true); return; }
+        finishStarterHold();
+        setVehicle({ ignition: state === 'off' ? 'key' : 'off' }, state === 'off' ? 'ใส่กุญแจแล้ว กด E ค้างเพื่อสตาร์ท' : 'ถอดกุญแจออกแล้ว');
+    };
+    const startEngine = () => {
+        const state = ignitionState();
+        if (state === 'off') { voice.say('กด Shift T ใส่กุญแจก่อน', true); return; }
         if (state === 'running') {
             try { audio.stopEngine(); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
-        }
-        setVehicle({ ignition: 'off' }, state === 'running' ? 'ดับเครื่องแล้ว ถอดกุญแจออก' : 'ถอดกุญแจออกแล้ว');
-    };
-
-    const startEngine = () => {
-        if (ignitionState() !== 'key') {
-            voice.say(ignitionState() === 'running' ? 'เครื่องติดอยู่แล้ว' : 'ยังไม่ได้ใส่กุญแจ กด Shift T ใส่กุญแจก่อน', true);
+            driveRef.current?.release();
+            setVehicle({ ignition: 'key' }, 'ดับเครื่องแล้ว');
             return;
         }
-        setVehicle({ ignition: 'running' }, 'สตาร์ทเครื่องแล้ว เครื่องติด พร้อมออกเดินทาง');
-        try { audio.startEngine(); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
+        if (starterTimerRef.current !== null) return;
+        try { audio.beginStarter(); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
+        starterTimerRef.current = window.setTimeout(() => {
+            starterTimerRef.current = null;
+            if (ignitionState() !== 'key' || phaseRef.current !== 'drive') return;
+            setVehicle({ ignition: 'running' }, 'เครื่องติดแล้ว');
+            try { audio.startEngine(false); } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
+        }, 850);
     };
 
     const setVehicle = (patch: Partial<Profile>, line: string) => {
@@ -2744,8 +2756,8 @@ export function App() {
             togglePause();
             return true;
         }
-        if ((code === 'Enter' || code === 'NumpadEnter') && profileRef.current.ignition === 'key') {
-            startEngine();
+        if (phaseRef.current === 'drive' && code === 'KeyE' && !e.shiftKey) {
+            if (!e.repeat) startEngine();
             return true;
         }
         const which = overlayRef.current;
@@ -2890,6 +2902,7 @@ export function App() {
             }
         };
         const up = (e: KeyboardEvent) => {
+            if (e.code === 'KeyE') { finishStarterHold(); return; }
             if (e.code !== 'ArrowUp') return;
             if (phaseRef.current !== 'drive' || overlayRef.current) return;
             const drive = driveRef.current;
@@ -2900,9 +2913,12 @@ export function App() {
         };
         document.addEventListener('keydown', down, true);
         document.addEventListener('keyup', up, true);
+        window.addEventListener('blur', finishStarterHold);
         return () => {
             document.removeEventListener('keydown', down, true);
             document.removeEventListener('keyup', up, true);
+            window.removeEventListener('blur', finishStarterHold);
+            if (starterTimerRef.current !== null) window.clearTimeout(starterTimerRef.current);
         };
     }, []);
 
@@ -3296,7 +3312,7 @@ export function App() {
         }
         voice.say('กำลังโหลดเสียง', true);
         const current = profileRef.current;
-        voice.say(`เริ่มงานแล้ว รถ ${carOf(current).name} กด Shift T แล้ว Enter เพื่อสตาร์ท กด H เพื่อดูคู่มือ`, true);
+        voice.say(`เริ่มงานแล้ว รถ ${carOf(current).name} กด Shift T แล้ว E ค้างเพื่อสตาร์ท กด H เพื่อดูคู่มือ`, true);
         later(() => {
             appRef.current?.focus();
             openMenu('app');
@@ -3427,7 +3443,8 @@ export function App() {
                             />
                         ) : null}
                         <div className="taxi-pad" role="group" aria-label="ปุ่มควบคุมบนจอ ใช้แทนคีย์บอร์ดได้ทุกปุ่ม">
-                            <button type="button" className="taxi-button" aria-label={`กุญแจและสตาร์ท ปุ่ม Shift T กับ Enter ตอนนี้${ignitionText(profile.ignition)}`} onClick={() => { if (profile.ignition === 'key') startEngine(); else toggleIgnition(); }}>กุญแจ</button>
+                            <button type="button" className="taxi-button" aria-label="ใส่หรือถอดกุญแจ ปุ่ม Shift T" onClick={toggleIgnition}>กุญแจ</button>
+                            <button type="button" className="taxi-button" aria-label={profile.ignition === 'running' ? 'ดับเครื่อง ปุ่ม E' : 'สตาร์ทเครื่อง กด E ค้าง'} onClick={() => startEngine()}>สตาร์ทหรือดับเครื่อง</button>
                             <button type="button" className="taxi-button" aria-label="คันเร่ง ปุ่มลูกศรขึ้น" onClick={() => { driveRef.current?.press(); }}>คันเร่ง</button>
                             <button type="button" className="taxi-button" aria-label="เบรก ปุ่มลูกศรลง" onClick={() => { driveRef.current?.brake(); }}>เบรก</button>
                             <button type="button" className="taxi-button" aria-label="เลี้ยวซ้าย ปุ่มลูกศรซ้าย" onClick={() => { driveRef.current?.turn('left'); }}>เลี้ยวซ้าย</button>
