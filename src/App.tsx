@@ -664,6 +664,7 @@ export function App() {
     const accountRef = useRef<AccountRef | null>(null);
     const sessionRef = useRef<CloudSession | null>(null);
     const saveTimerRef = useRef<number | null>(null);
+    const saveChainRef = useRef<Promise<void>>(Promise.resolve());
     const saveWarnedRef = useRef(false);
     const adminRef = useRef(false);
     const lastBroadcastRef = useRef('');
@@ -755,7 +756,10 @@ export function App() {
         if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
         saveTimerRef.current = window.setTimeout(() => {
             saveTimerRef.current = null;
-            void cloudWriteSave(session, record).then((result) => {
+            const write = async () => {
+                const currentSession = sessionRef.current;
+                if (!currentSession || currentSession.uid !== session.uid) return;
+                const result = await cloudWriteSave(currentSession, record);
                 if (result.ok) {
                     saveWarnedRef.current = false;
                     if (typeof document !== 'undefined') document.documentElement.dataset.cloudSave = 'ok';
@@ -769,7 +773,8 @@ export function App() {
                     saveWarnedRef.current = true;
                     voice.say(`บันทึกขึ้นคลาวด์ไม่สำเร็จ ${cloudErrorLine(result.error)} เกมยังเล่นต่อได้ แต่เซฟล่าสุดยังไม่ขึ้นคลาวด์`, true);
                 }
-            });
+            };
+            saveChainRef.current = saveChainRef.current.then(write, write);
         }, 800);
     }, []);
 
