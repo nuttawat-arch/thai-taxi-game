@@ -55,7 +55,8 @@
 
 | Key | Action |
 | --- | --- |
-| Enter | Start the engine, open the passenger app, confirm a menu row |
+| Enter | Open the passenger app or confirm a menu row |
+| E | Hold about 850 ms to start; a short tap does not start. Tap while running to stop. |
 | Escape | Back out one level, or close a menu |
 | N | Passenger app |
 | Y | Missions |
@@ -63,7 +64,7 @@
 | F | Fuel |
 | S | Status |
 | Space | Horn |
-| Shift T | Key in or out |
+| Shift T | Insert or remove the key; stop the engine before removing it |
 | B | Handbrake |
 | Shift B | Seatbelt |
 | D | Lock or unlock doors |
@@ -114,3 +115,5 @@ Every key has an on-screen button with a real aria-label, and two-state controls
 - Mid-trip pickup: accepting a second passenger while carrying one, with a seat check.
 - Lazy loading by feature area, so the initial bundle is smaller than today's single 1.4 MB chunk.
 - A listening pass over every sound with the user.
+
+- While carrying a passenger, the passenger app can end a trip without charging a fare. The vehicle must be stopped before the passenger is released.
