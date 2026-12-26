@@ -53,7 +53,9 @@ docs/DESIGN.md      สรุปการออกแบบแต่ละระ
 
 ## สิทธิ์การใช้งาน
 
-ดูไฟล์ `LICENSE`
+สัญญาอนุญาต MIT ในไฟล์ `LICENSE` ครอบคลุมเฉพาะโค้ดในที่เก็บนี้ ไม่ครอบคลุมไฟล์เสียง ไฟล์เสียงอยู่ในเงื่อนไขที่ระบุไว้ใน `CREDITS.md` และเสียงที่เจ้าของอัดเองไม่อนุญาตให้นำไปใช้ซ้ำ
+
+The MIT licence covers the code only. The audio files are not licensed for reuse under it; they stay under the terms recorded in `CREDITS.md`.
 
 ## เผยแพร่เกม
 

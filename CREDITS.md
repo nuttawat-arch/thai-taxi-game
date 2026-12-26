@@ -20,7 +20,7 @@ Two libraries supplied them:
 
 ### Recordings supplied by the player
 
-Several sounds were recorded or supplied directly by ณัฐวัฒน์ สีฉ่ำ and are used with his permission: the base engine loop, the morning/day/evening/night ambience, the water and rain beds, the coffee cup and drinking sounds, the door pairs, the tyre and road sounds, and the level-up and achievement stings.
+Several sounds were recorded or supplied directly by nuttawat-arch and are used with his permission: the base engine loop, the morning/day/evening/night ambience, the water and rain beds, the coffee cup and drinking sounds, the door pairs, the tyre and road sounds, and the level-up and achievement stings.
 
 ### Per-file manifest
 

@@ -1,6 +1,11 @@
 MIT License
 
-Copyright (c) 2026 ณัฐวัฒน์ สีฉ่ำ
+Copyright (c) 2026 nuttawat-arch
+
+This licence covers the code in this repository only. It does not cover the
+audio: the sound recordings in assets/ and src/engine/audio/ are not licensed
+for reuse under this licence and stay under the terms recorded in CREDITS.md.
+The recordings the owner supplied himself are not licensed for reuse.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
