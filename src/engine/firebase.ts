@@ -146,16 +146,12 @@ export async function cloudWriteSave(session: CloudSession, record: SaveRecord):
     const bytes = new TextEncoder().encode(json).length;
     if (bytes > MAX_SAVE_BYTES) return { ok: false, error: 'too-large', detail: `${bytes} bytes` };
     try {
+        const body = JSON.stringify({ fields: { json: { stringValue: json }, schema: { integerValue: String(record.schema) }, savedAt: { stringValue: record.savedAt } } });
         const res = await fetch(`${docUrl(session.uid)}?updateMask.fieldPaths=json&updateMask.fieldPaths=schema&updateMask.fieldPaths=savedAt`, {
             method: 'PATCH',
             headers: { Authorization: `Bearer ${session.idToken}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                fields: {
-                    json: { stringValue: json },
-                    schema: { integerValue: String(record.schema) },
-                    savedAt: { stringValue: record.savedAt },
-                },
-            }),
+            body,
+            keepalive: new TextEncoder().encode(body).length <= 60000,
         });
         if (res.status === 403 || res.status === 401) return { ok: false, error: 'denied' };
         if (!res.ok) return { ok: false, error: 'unknown', detail: String(res.status) };
