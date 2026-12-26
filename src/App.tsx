@@ -750,13 +750,17 @@ export function App() {
             if (settlement) voice.say('เที่ยวนี้ไม่ได้บันทึก เพราะยังไม่ได้เข้าสู่ระบบ', true);
             return;
         }
-        const record = JSON.parse(JSON.stringify(capture(next)));
+
         if (settlement) {
             document.documentElement.dataset.settlementSave = 'pending';
         }
-        if (saveTimerRef.current !== null) window.clearTimeout(saveTimerRef.current);
+        if (immediate && saveTimerRef.current !== null) {
+            window.clearTimeout(saveTimerRef.current);
+            saveTimerRef.current = null;
+        }
         const enqueue = () => {
             saveTimerRef.current = null;
+            const record = JSON.parse(JSON.stringify(capture(immediate ? next : profileRef.current)));
             const write = async () => {
                 const currentSession = sessionRef.current;
                 if (!currentSession || currentSession.uid !== session.uid) return;
@@ -772,7 +776,6 @@ export function App() {
                 if (result.ok) {
                     if (settlement) {
                         document.documentElement.dataset.settlementSave = 'ok';
-                        voice.say('บันทึกผลเที่ยวขึ้นคลาวด์แล้ว', true);
                     }
                     saveWarnedRef.current = false;
                     if (typeof document !== 'undefined') document.documentElement.dataset.cloudSave = 'ok';
@@ -791,8 +794,21 @@ export function App() {
             saveChainRef.current = saveChainRef.current.then(write, write);
         };
         if (immediate) enqueue();
-        else saveTimerRef.current = window.setTimeout(enqueue, 800);
+        else if (saveTimerRef.current === null) saveTimerRef.current = window.setTimeout(enqueue, 5000);
     }, []);
+
+    useEffect(() => {
+        const flush = () => {
+            if (phaseRef.current === 'drive' && saveTimerRef.current !== null) save(profileRef.current, true);
+        };
+        const hidden = () => { if (document.visibilityState === 'hidden') flush(); };
+        window.addEventListener('pagehide', flush);
+        document.addEventListener('visibilitychange', hidden);
+        return () => {
+            window.removeEventListener('pagehide', flush);
+            document.removeEventListener('visibilitychange', hidden);
+        };
+    }, [save]);
 
     const commit = useCallback((next: Profile) => {
         profileRef.current = next;
@@ -3080,9 +3096,9 @@ export function App() {
             last = now;
             const drive = driveRef.current;
             if (phaseRef.current !== 'drive' || document.hidden) return;
-            if ((drive || jobRef.current) && now - checkpointAtRef.current >= 4000) {
+            if ((drive || jobRef.current) && now - checkpointAtRef.current >= 5000) {
                 checkpointAtRef.current = now;
-                save(profileRef.current, true);
+                save(profileRef.current);
             }
             if (!drive) {
                 tickAmbience(now, null);
